@@ -15,7 +15,9 @@ namespace Megademo.Editor
             new LitDef { name = "WhaleGen", include = "Whale.hlsl", cull = "Off", defines = "#define MD_CLIP\n    #define MD_WHALE_GEN" },
             new LitDef { name = "Fish", include = "Fish.hlsl", cull = "Off", defines = "#define MD_DOUBLESIDED" },
             new LitDef { name = "Terrain", include = "Terrain.hlsl", cull = "Back" },
-            new LitDef { name = "Tree", include = "Tree.hlsl", cull = "Off", defines = "#define MD_CLIP\n    #define MD_DOUBLESIDED" },
+            new LitDef { name = "Tree", include = "Tree.hlsl", cull = "Off", defines = "#define MD_CLIP\n    #define MD_PREPASS\n    #define MD_DOUBLESIDED" },
+            new LitDef { name = "TreeCaster", include = "Tree.hlsl", cull = "Off" },
+            new LitDef { name = "Undergrowth", include = "Undergrowth.hlsl", cull = "Off", defines = "#define MD_DOUBLESIDED" },
             new LitDef { name = "City", include = "City.hlsl", cull = "Back" },
             new LitDef { name = "Car", include = "Car.hlsl", cull = "Back" },
             new LitDef { name = "Monolith", include = "Monolith.hlsl", cull = "Back" },
@@ -34,13 +36,16 @@ namespace Megademo.Editor
             Debug.Log("[Generate] complete");
         }
 
+        /// Cut-out materials resolve their holes in HDRP's depth prepass, so the G-buffer shades each visible pixel once.
+        static bool Prepass(LitDef d) => (d.defines ?? "").Contains("MD_PREPASS");
+
         public static void GenerateShaders()
         {
             string dir = Setup.Root + "/Shaders/Generated"; Directory.CreateDirectory(dir);
             string t = File.ReadAllText(Setup.Root + "/Shaders/LitTemplate.txt");
             foreach (var d in Lits)
             {
-                string s = t.Replace("{{NAME}}", d.name).Replace("{{INCLUDE}}", d.include).Replace("{{CULL}}", d.cull).Replace("{{SHADOWCULL}}", d.cull == "Off" ? "Off" : "Back").Replace("{{DEFINES}}", d.defines ?? "");
+                string s = t.Replace("{{NAME}}", d.name).Replace("{{INCLUDE}}", d.include).Replace("{{CULL}}", d.cull).Replace("{{SHADOWCULL}}", d.cull == "Off" ? "Off" : "Back").Replace("{{DEFINES}}", d.defines ?? "").Replace("{{QUEUE}}", Prepass(d) ? "AlphaTest+0" : "Geometry+0").Replace("{{GBZ}}", Prepass(d) ? "ZTest Equal ZWrite Off" : "ZTest LEqual");
                 WriteIfChanged($"{dir}/{d.name}.shader", s);
             }
         }

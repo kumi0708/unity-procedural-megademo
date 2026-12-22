@@ -7,7 +7,7 @@ using UnityEngine.Rendering.HighDefinition;
 
 namespace Megademo
 {
-    [Serializable] public class Shot { public string name; public double time; public string camera = "cinematic"; public int frames = 1; public double step = 1 / 60.0; public int every = 1; public bool screen; public int debug; public float gen = -1; }
+    [Serializable] public class Shot { public string name; public double time; public string camera = "cinematic"; public int frames = 1; public double step = 1 / 60.0; public int every = 1; public bool screen; public int debug; public float gen = -1, a = .5f, b = .5f; }
     [Serializable] public class CapturePlan { public int width = 1920, height = 1080, settle = 40; public string output = "Reports/Captures"; public Shot[] shots; }
     [Serializable] public class ShotMeta
     {
@@ -32,7 +32,7 @@ namespace Megademo
             foreach (var s in plan.shots)
             {
                 boot.Director.cameras.SetFree(false, default); boot.Director.cameras.shot = string.IsNullOrEmpty(s.camera) ? "cinematic" : s.camera;
-                boot.Context.debug.view = s.debug; boot.Context.debug.generationMode = s.gen >= 0; boot.Context.debug.generation = Mathf.Max(0, s.gen);
+                boot.Context.debug.view = s.debug; boot.Context.debug.generationMode = s.gen >= 0; boot.Context.debug.generation = Mathf.Max(0, s.gen); boot.Context.debug.paramA = s.a; boot.Context.debug.paramB = s.b;
                 clock.Paused = false; int warm = s.frames > 1 ? 12 : plan.settle; bool seq = s.frames > 1;
                 clock.Seek(Math.Max(0, s.time - (seq ? warm * s.step : 0)));
                 for (int i = 0; i < warm; i++) { yield return null; if (seq) clock.Nudge(s.step); }
@@ -46,7 +46,7 @@ namespace Megademo
                 }
                 if (s.screen) yield return Screenshot(dir, s);
             }
-            boot.Context.debug.view = 0; boot.Context.debug.generationMode = false;
+            boot.Context.debug.view = 0; boot.Context.debug.generationMode = false; boot.Context.debug.paramA = boot.Context.debug.paramB = .5f;
             File.WriteAllText(Path.Combine(dir, "captures.json"), JsonUtility.ToJson(new Metas { failures = failures, shots = done.ToArray() }, true));
             cam.targetTexture = null; boot.ManualTime = false; UnityEngine.Object.Destroy(rt); UnityEngine.Object.Destroy(read);
         }

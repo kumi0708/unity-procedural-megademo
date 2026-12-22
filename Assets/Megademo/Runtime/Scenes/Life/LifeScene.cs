@@ -87,7 +87,7 @@ namespace Megademo
         public override void Evaluate(double td)
         {
             float t = (float)td; var m = WhaleMatrix(td, out float bend); var mp = WhaleMatrix(ctx.previousTime, out float bendP);
-            Shader.SetGlobalMatrix("_WhaleM", m); Shader.SetGlobalMatrix("_WhaleMP", mp); Shader.SetGlobalFloat("_WhaleBend", bend); Shader.SetGlobalFloat("_WhaleBendP", bendP);
+            bend += ctx.debug.B * 3; bendP += ctx.debug.B * 3; Shader.SetGlobalMatrix("_WhaleM", m); Shader.SetGlobalMatrix("_WhaleMP", mp); Shader.SetGlobalFloat("_WhaleBend", bend); Shader.SetGlobalFloat("_WhaleBendP", bendP);
             int gen = ctx.debug.generationMode ? Mathf.Min(6, (int)(ctx.debug.generation * 7)) : 9; Shader.SetGlobalFloat("_WhaleRest", gen < 5 ? 1 : 0); // curves, rings, triangles, fins, material, swim, particles
             float glow = gen < 9 ? (gen == 6 ? 1 : 0) : M.Smooth(72.5f, 75.5f, t), rise = gen < 9 ? 0 : M.Smooth(74.5f, 80.5f, t); Shader.SetGlobalFloat("_WhaleGlow", glow); Shader.SetGlobalFloat("_Rise", rise);
             float light = Mathf.Lerp(1f, .34f, M.Smooth(73, 79.5f, t)); light *= Mathf.Lerp(.75f, 1, M.Smooth(50, 57, t));

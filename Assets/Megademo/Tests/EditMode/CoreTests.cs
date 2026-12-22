@@ -51,7 +51,11 @@ namespace Megademo.Tests
         [Test] public void NoExternalArtAssets()
         {
             string[] banned = { ".fbx", ".obj", ".blend", ".gltf", ".glb", ".png", ".jpg", ".jpeg", ".tga", ".exr", ".hdr", ".psd", ".tif", ".mp3", ".ogg", ".flac", ".aif", ".abc", ".ttf", ".otf", ".anim", ".vdb", ".usd", ".usdz" };
-            var hits = Directory.GetFiles("Assets", "*", SearchOption.AllDirectories).Where(f => banned.Contains(Path.GetExtension(f).ToLowerInvariant())).ToArray(); Assert.IsEmpty(hits, string.Join("\n", hits));
+            // Two kinds of picture are produced by this project itself and are proven to be so below; everything else is an error.
+            const string thumbs = "Assets/StreamingAssets/Thumbs"; var made = File.ReadAllLines(thumbs + "/index.txt").Where(l => l.Length > 0).Select(l => l.Split(' ')).ToDictionary(l => $"{thumbs}/{l[0]}", l => l[1]);
+            using (var sha = System.Security.Cryptography.SHA256.Create()) foreach (var m in made) Assert.AreEqual(m.Value, System.BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(m.Key))).Replace("-", ""), m.Key + " is not the file written by Scripts/thumbs.ps1");
+            var icon = new Texture2D(2, 2); icon.LoadImage(File.ReadAllBytes(Editor.AppIcon.PathName)); for (int k = 0; k < 64; k++) { int x = 60 + k % 8 * 50, y = 60 + k / 8 * 50; var want = Editor.AppIcon.Pixel((x + .5f) / 512 * 2 - 1, (y + .5f) / 512 * 2 - 1); var got = icon.GetPixel(x, y); Assert.Less(Mathf.Abs(want.r - got.r) + Mathf.Abs(want.g - got.g) + Mathf.Abs(want.b - got.b), .12f, "icon differs from its formula"); }
+            var hits = Directory.GetFiles("Assets", "*", SearchOption.AllDirectories).Where(f => banned.Contains(Path.GetExtension(f).ToLowerInvariant())).Select(f => f.Replace('\\', '/')).Where(f => f != Editor.AppIcon.PathName && !made.ContainsKey(f)).ToArray(); Assert.IsEmpty(hits, string.Join("\n", hits));
             var wav = Directory.GetFiles("Assets", "*.wav", SearchOption.AllDirectories).Select(f => f.Replace('\\', '/')).ToArray(); CollectionAssert.AreEquivalent(new[] { "Assets/Megademo/Generated/Audio/score.wav" }, wav, "the only audio file is the synthesised score");
         }
     }

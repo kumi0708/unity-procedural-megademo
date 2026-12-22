@@ -8,6 +8,7 @@ Shader "Megademo/Tree"
     #pragma multi_compile_instancing
     #pragma instancing_options procedural:MDInstanceSetup
     #define MD_CLIP
+    #define MD_PREPASS
     #define MD_DOUBLESIDED
     #define _DISABLE_DECALS
     #define ATTRIBUTES_NEED_TEXCOORD2
@@ -21,10 +22,10 @@ Shader "Megademo/Tree"
     ENDHLSL
     SubShader
     {
-        Tags { "RenderPipeline"="HDRenderPipeline" "RenderType"="HDLitShader" "Queue"="Geometry+0" }
+        Tags { "RenderPipeline"="HDRenderPipeline" "RenderType"="HDLitShader" "Queue"="AlphaTest+0" }
         Pass
         {
-            Name "GBuffer" Tags { "LightMode"="GBuffer" } Cull Off ZTest LEqual
+            Name "GBuffer" Tags { "LightMode"="GBuffer" } Cull Off ZTest Equal ZWrite Off
             Stencil { WriteMask 11 Ref 10 Comp Always Pass Replace }
             HLSLPROGRAM
             #define SHADERPASS SHADERPASS_GBUFFER

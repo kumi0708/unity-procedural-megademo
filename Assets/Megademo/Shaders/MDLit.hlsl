@@ -45,7 +45,9 @@ void GetSurfaceAndBuiltinData(FragInputs input, float3 V, inout PositionInputs p
     MDOut o; o.albedo=.5; o.normal=i.N; o.smoothness=.4; o.metallic=0; o.ao=1; o.emissive=0; o.coat=0; o.clip=1;
     MDSurface(i,o);
 #ifdef MD_CLIP
+#if !(defined(MD_PREPASS)&&SHADERPASS==SHADERPASS_GBUFFER)
     clip(o.clip-.5);
+#endif
 #endif
     if(_MDDebug>0){ o.metallic=0; o.smoothness=0; float3 c=o.normal*.5+.5; if(_MDDebug==2) c=float3(frac(i.uv0.xy),0); if(_MDDebug==3) c=mdHue(i.uv1.x*.17+.05)*(.5+.5*saturate(dot(i.N,V))); if(_MDDebug==4) c=frac(i.dist*.1)*.3+exp(-i.dist*.03)*.7; o.albedo=0; o.emissive=c*.6; }
     ZERO_INITIALIZE(SurfaceData,s);

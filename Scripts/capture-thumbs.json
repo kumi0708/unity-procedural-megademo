@@ -1,0 +1,78 @@
+{
+ "width": 1280,
+ "height": 720,
+ "settle": 40,
+ "output": "Reports/Captures/thumbs-player",
+ "shots": [
+  {
+   "name": "005.0_cinematic",
+   "time": 5.0,
+   "camera": "cinematic"
+  },
+  {
+   "name": "010.5_free1",
+   "time": 10.5,
+   "camera": "free1"
+  },
+  {
+   "name": "014.0_cinematic",
+   "time": 14.0,
+   "camera": "cinematic"
+  },
+  {
+   "name": "021.5_cinematic",
+   "time": 21.5,
+   "camera": "cinematic"
+  },
+  {
+   "name": "034.0_cinematic",
+   "time": 34.0,
+   "camera": "cinematic"
+  },
+  {
+   "name": "042.0_coast",
+   "time": 42.0,
+   "camera": "coast"
+  },
+  {
+   "name": "064.0_cinematic",
+   "time": 64.0,
+   "camera": "cinematic"
+  },
+  {
+   "name": "064.0_side",
+   "time": 64.0,
+   "camera": "side"
+  },
+  {
+   "name": "095.0_cinematic",
+   "time": 95.0,
+   "camera": "cinematic"
+  },
+  {
+   "name": "118.0_cinematic",
+   "time": 118.0,
+   "camera": "cinematic"
+  },
+  {
+   "name": "146.0_cinematic",
+   "time": 146.0,
+   "camera": "cinematic"
+  },
+  {
+   "name": "148.0_cinematic",
+   "time": 148.0,
+   "camera": "cinematic"
+  },
+  {
+   "name": "165.0_cinematic",
+   "time": 165.0,
+   "camera": "cinematic"
+  },
+  {
+   "name": "174.0_cinematic",
+   "time": 174.0,
+   "camera": "cinematic"
+  }
+ ]
+}

@@ -22,6 +22,6 @@ void MDSurface(MDIn i,inout MDOut o)
     float snowL=390+130*(big.x-.5)*2+70*(mid.y-.5); float snow=smoothstep(snowL-60,snowL+70,P.y)*smoothstep(.50,.30,slope+(fine.x-.5)*.16); al=lerp(al,float3(.80,.84,.90)*(.92+.1*fine.x),snow);
     float beach=smoothstep(7.5,2.8,P.y+(mid.x-.5)*4)*smoothstep(.22,.10,slope); al=lerp(al,lerp(float3(.33,.27,.19),float3(.46,.40,.30),fine.x),beach); float wet=smoothstep(2.2,.4,P.y); al*=1-.55*wet;
     float h=(fine.x*.9+fine.w*.25)*lerp(.28,1.15,rockA)*(1-snow*.8)*nearW*.9+(mid.x*3.6*lerp(.35,1.3,rockA)+strata*.9*rockA)*midW*(1-snow*.6)+mic.w*.05*nearW+forest*(1-nearW)*mid.w*2.2;
-    o.normal=MDBump(P,N,h,1); o.albedo=al*lerp(.72,1,ao); o.smoothness=lerp(.13,.30,rockA)+snow*.28+wet*.45; o.ao=ao*saturate(.55+.75*fine.x+.2*snow); o.emissive=o.albedo*lerp(float3(.20,.17,.13),float3(.36,.42,.56),saturate(o.normal.y))*.50*o.ao;
+    o.normal=MDBump(P,N,h,1); o.albedo=al*lerp(.72,1,ao); o.smoothness=lerp(.13,.30,rockA)+snow*.28+wet*.45; o.ao=ao*saturate(.55+.75*fine.x+.2*snow); o.emissive=o.albedo*lerp(float3(.20,.17,.13),float3(.36,.42,.56),saturate(o.normal.y))*(.50+1.7*forest*nearW)*o.ao;
     if(_TerrainStage<.999){ float q=_TerrainStage*4; float3 iso=lerp(float3(.03,.05,.07),float3(.15,.5,.6),smoothstep(.06,0,abs(frac(P.y*.04)-.5)/max(fwidth(P.y*.04),1e-3)*.04)); if(q<2){ o.albedo=.35; o.emissive=iso*.25; } else if(q<3){ o.albedo=lerp(lerp(float3(.1,.35,.15),float3(.5,.45,.35),saturate(P.y/400)),float3(.7,.2,.1),rockA); } }
 }

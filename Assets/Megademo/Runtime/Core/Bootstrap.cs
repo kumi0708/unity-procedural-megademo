@@ -62,6 +62,8 @@ namespace Megademo
             if (LoadError != null) { Quit(3); yield break; }
             StartupSeconds = Time.realtimeSinceStartupAsDouble;
             Debug.Log($"[Boot] ready in {StartupSeconds:F2}s gpu={SystemInfo.graphicsDeviceName} api={SystemInfo.graphicsDeviceType} chapters(ms)={string.Join(",", Array.ConvertAll(Director.loadMilliseconds, x => x.ToString("F0")))}");
+            // Draw every kind of view once behind the loading screen: pipeline states are created here, not during the film.
+            if (only < 0 && !(Args.capture != null || Args.capturePlan != null)) foreach (double t in new[] { 3, 9, 15, 23, 27.8, 34, 43, 47.5, 55, 72, 84, 105, 112, 117, 133, 145, 158, 168, 173, 178 }) { Clock.Seek(t); Director.Frame(); yield return null; Director.Frame(); yield return null; }
             Clock.Loop = !Args.noLoop; Director.cameras.shot = Args.camera;
             if (!double.IsNaN(Args.time)) Clock.Seek(Args.time); else if (Args.scene != null) Clock.Seek(Chapters.Starts[Chapters.Parse(Args.scene)]); else Clock.Seek(0);
             Clock.Paused = Args.paused; Hud.Visible = Args.hud;

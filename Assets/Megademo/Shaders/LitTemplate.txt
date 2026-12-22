@@ -20,10 +20,10 @@ Shader "Megademo/{{NAME}}"
     ENDHLSL
     SubShader
     {
-        Tags { "RenderPipeline"="HDRenderPipeline" "RenderType"="HDLitShader" "Queue"="Geometry+0" }
+        Tags { "RenderPipeline"="HDRenderPipeline" "RenderType"="HDLitShader" "Queue"="{{QUEUE}}" }
         Pass
         {
-            Name "GBuffer" Tags { "LightMode"="GBuffer" } Cull {{CULL}} ZTest LEqual
+            Name "GBuffer" Tags { "LightMode"="GBuffer" } Cull {{CULL}} {{GBZ}}
             Stencil { WriteMask 11 Ref 10 Comp Always Pass Replace }
             HLSLPROGRAM
             #define SHADERPASS SHADERPASS_GBUFFER

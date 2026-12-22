@@ -10,7 +10,7 @@ namespace Megademo
     /// Small UI Toolkit vocabulary shared by every screen: colours, text, buttons, vector icons. No image or font files are used.
     public static class UiKit
     {
-        public static readonly Color Ink = new Color(.94f, .97f, 1f), Dim = new Color(.94f, .97f, 1f, .66f), Glass = new Color(.018f, .030f, .050f, .78f), Line = new Color(1, 1, 1, .13f), Accent = new Color(.48f, .87f, 1f), Hover = new Color(.48f, .87f, 1f, .20f), Idle = new Color(1, 1, 1, .055f), Clear = new Color(0, 0, 0, 0);
+        public static readonly Color Ink = new Color(.94f, .97f, 1f), Dim = new Color(.94f, .97f, 1f, .66f), Glass = new Color(.018f, .030f, .050f, .78f), Line = new Color(1, 1, 1, .13f), Accent = new Color(.48f, .87f, 1f), Hover = new Color(.48f, .87f, 1f, .20f), Idle = new Color(.10f, .16f, .21f, .62f), Clear = new Color(0, 0, 0, 0), Night = new Color(0, .006f, .014f), Lit = new Color(.62f, .92f, 1f);
         public static bool Ja = true; public static string L(string ja, string en) => Ja ? ja : en;
 
         /// Japanese capable font from the operating system (nothing is bundled). Falls back to the theme font.
@@ -32,11 +32,11 @@ namespace Megademo
         public static Button Btn(VisualElement p, string s, Action a, int size = 20, bool focus = true)
         {
             var b = new Button(a) { text = s, focusable = focus }; b.style.fontSize = size; b.style.color = Ink; b.style.backgroundColor = Idle; b.style.backgroundImage = StyleKeyword.None; b.style.unityTextAlign = TextAnchor.MiddleCenter; Border(b, Clear, 1); Round(b, 6); Margin(b, 0, 0, 0, 0); Pad(b, 0, 18); b.style.height = 48; Ease(b, "background-color", "border-color", "scale");
-            void On() { b.style.backgroundColor = Hover; Border(b, Accent, 1); } void Off() { b.style.backgroundColor = b.ClassListContains("on") ? Hover : Idle; Border(b, Clear, 1); }
+            void On() { b.style.backgroundColor = b.ClassListContains("on") ? Lit : Hover; Border(b, b.ClassListContains("on") ? Ink : Accent, 1); } void Off() { b.style.backgroundColor = b.ClassListContains("on") ? Accent : Idle; Border(b, Clear, 1); }
             b.RegisterCallback<PointerEnterEvent>(_ => On()); b.RegisterCallback<PointerLeaveEvent>(_ => Off()); b.RegisterCallback<FocusInEvent>(_ => On()); b.RegisterCallback<FocusOutEvent>(_ => Off());
             p?.Add(b); return b;
         }
-        public static void Toggle(Button b, bool on) { b.EnableInClassList("on", on); b.style.backgroundColor = on ? Hover : Idle; b.style.color = on ? Accent : Ink; }
+        public static void Toggle(Button b, bool on) { b.EnableInClassList("on", on); b.style.backgroundColor = on ? Accent : Idle; b.style.color = on ? Night : Ink; b.style.unityFontStyleAndWeight = on ? FontStyle.Bold : FontStyle.Normal; if (b.childCount > 0 && b[0] is Icon i) i.Tint = on ? Night : Ink; }
         public static Button IconBtn(VisualElement p, string icon, string tip, Action a, float size = 44)
         {
             var b = Btn(p, "", a, 16, false); b.style.width = b.style.height = size; Pad(b, 0, 0); Round(b, size * .5f); b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; b.style.marginRight = 6; b.tooltip = tip;
@@ -56,13 +56,19 @@ namespace Megademo
         }
     }
 
+    /// Dark veil that fades out to the right, so text stays readable without a visible edge.
+    public sealed class Veil : VisualElement
+    {
+        public Veil() { pickingMode = PickingMode.Ignore; generateVisualContent += c => { float w = contentRect.width, h = contentRect.height; if (w < 1) return; const int n = 12; var m = c.Allocate((n + 1) * 2, n * 6); for (int i = 0; i <= n; i++) { float u = (float)i / n, a = .66f * (1 - u * u * (3 - 2 * u)); var k = (Color32)new Color(.003f, .010f, .018f, a); m.SetNextVertex(new Vertex { position = new Vector3(u * w, 0, Vertex.nearZ), tint = k }); m.SetNextVertex(new Vertex { position = new Vector3(u * w, h, Vertex.nearZ), tint = k }); } for (int i = 0; i < n; i++) { int o = i * 2; foreach (var q in new[] { 0, 2, 3, 0, 3, 1 }) m.SetNextIndex((ushort)(o + q)); } }; }
+    }
+
     /// Icons drawn with Painter2D.
     public sealed class Icon : VisualElement
     {
-        string kind; public string Kind { get => kind; set { if (kind == value) return; kind = value; MarkDirtyRepaint(); } } public Icon(string k) { kind = k; generateVisualContent += Draw; }
+        string kind; public string Kind { get => kind; set { if (kind == value) return; kind = value; MarkDirtyRepaint(); } } Color tint = UiKit.Ink; public Color Tint { set { tint = value; MarkDirtyRepaint(); } } public Icon(string k) { kind = k; generateVisualContent += Draw; }
         void Draw(MeshGenerationContext c)
         {
-            float w = contentRect.width, h = contentRect.height; if (w < 1) return; var p = c.painter2D; p.strokeColor = p.fillColor = UiKit.Ink; p.lineWidth = Mathf.Max(1.6f, w * .09f); p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round; Vector2 V(float x, float y) => new Vector2(x * w, y * h);
+            float w = contentRect.width, h = contentRect.height; if (w < 1) return; var p = c.painter2D; p.strokeColor = p.fillColor = tint; p.lineWidth = Mathf.Max(1.6f, w * .09f); p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round; Vector2 V(float x, float y) => new Vector2(x * w, y * h);
             void Poly(bool fill, params float[] a) { p.BeginPath(); p.MoveTo(V(a[0], a[1])); for (int i = 2; i < a.Length; i += 2) p.LineTo(V(a[i], a[i + 1])); if (fill) { p.ClosePath(); p.Fill(); } else p.Stroke(); } void Arc(float x, float y, float r, float a, float b) { p.BeginPath(); p.Arc(V(x, y), r * w, a, b); p.Stroke(); }
             switch (kind)
             {

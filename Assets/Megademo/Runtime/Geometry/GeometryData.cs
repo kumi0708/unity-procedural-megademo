@@ -69,7 +69,7 @@ namespace Megademo
             var map = new Dictionary<Vector3Int, int>(); var rep = new int[pos.Count - firstVertex]; var acc = new Vector3[pos.Count - firstVertex];
             for (int i = firstVertex; i < pos.Count; i++) { var k = Vector3Int.RoundToInt(pos[i] / weld); if (!map.TryGetValue(k, out int r)) map[k] = r = i - firstVertex; rep[i - firstVertex] = r; }
             for (int i = firstIndex; i < idx.Count; i += 3) { int a = idx[i], b = idx[i + 1], c = idx[i + 2]; var n = Vector3.Cross(pos[b] - pos[a], pos[c] - pos[a]); acc[rep[a - firstVertex]] += n; acc[rep[b - firstVertex]] += n; acc[rep[c - firstVertex]] += n; }
-            for (int i = firstVertex; i < pos.Count; i++) { var n = acc[rep[i - firstVertex]]; nrm[i] = n.sqrMagnitude > 1e-20f ? n.normalized : Vector3.up; }
+            for (int i = firstVertex; i < pos.Count; i++) { var n = acc[rep[i - firstVertex]]; double m = System.Math.Sqrt((double)n.x * n.x + (double)n.y * n.y + (double)n.z * n.z); /* Vector3.normalized returns zero below 1e-5 */ nrm[i] = m > 1e-14 ? new Vector3((float)(n.x / m), (float)(n.y / m), (float)(n.z / m)) : Vector3.up; }
         }
         public void Append(GeometryData g, Matrix4x4 m) { int o = pos.Count; for (int i = 0; i < g.pos.Count; i++) Add(m.MultiplyPoint3x4(g.pos[i]), m.MultiplyVector(g.nrm[i]).normalized, g.uv0[i], g.uv1[i], g.col[i]); foreach (int i in g.idx) idx.Add(i + o); }
 

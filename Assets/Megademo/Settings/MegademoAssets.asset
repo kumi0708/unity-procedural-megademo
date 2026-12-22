@@ -28,6 +28,8 @@ MonoBehaviour:
   - {fileID: 4800000, guid: 8f3c3800e67930d46847b05504a406fc, type: 3}
   - {fileID: 4800000, guid: 931772e0a21b7354cab6a9ee0b5000dd, type: 3}
   - {fileID: 4800000, guid: fb6c2f06d7fe6ed43aa42128ff1ad4eb, type: 3}
+  - {fileID: 4800000, guid: 3670531b0d02f0d4b8e9c97f04345923, type: 3}
+  - {fileID: 4800000, guid: 05fe852a7d9e8f14b961ef34bd89c73b, type: 3}
   - {fileID: 4800000, guid: b8f1238c492ae9b458a404735816b685, type: 3}
   - {fileID: 4800000, guid: 5169a31f093648745a6d9436826b9f3a, type: 3}
   - {fileID: 4800000, guid: 61d6e75d8d9ceda45b03cf62a48a8b6a, type: 3}

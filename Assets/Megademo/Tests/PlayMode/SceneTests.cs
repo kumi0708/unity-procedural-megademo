@@ -19,7 +19,7 @@ namespace Megademo.Tests
         IEnumerator Open(params string[] args)
         {
             Bootstrap.ArgsOverride = args.Concat(new[] { "--demo-mute" }).ToArray(); Bootstrap.Finished = false; go = new GameObject("Megademo"); go.SetActive(false); boot = go.AddComponent<Bootstrap>(); boot.assets = Lib(); go.SetActive(true);
-            double end = Time.realtimeSinceStartupAsDouble + 240; while (!boot.Running && boot.LoadError == null && !Bootstrap.Finished) { if (Time.realtimeSinceStartupAsDouble > end) Assert.Fail("load timeout"); yield return null; } Assert.IsNull(boot.LoadError); Assert.IsTrue(boot.Running);
+            double end = Time.realtimeSinceStartupAsDouble + 240; while (!boot.Running && boot.LoadError == null && !Bootstrap.Finished) { if (Time.realtimeSinceStartupAsDouble > end) Assert.Fail("load timeout"); yield return null; } Assert.IsNull(boot.LoadError); Assert.IsTrue(boot.Running); while (boot.Director.Active == null) yield return null; // the first frame selects the chapter
         }
         [UnityTearDown] public IEnumerator Close() { if (go) UnityEngine.Object.Destroy(go); boot = null; Bootstrap.ArgsOverride = null; yield return null; yield return null; }
 

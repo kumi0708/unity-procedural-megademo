@@ -83,6 +83,8 @@ namespace Megademo
         public float generation = 1; // 0..1 construction progress shown in Generation mode
         public bool generationMode;
         public float paramA = .5f, paramB = .5f; // chapter specific preview sliders
+        /// Offsets in -1..1, always zero outside generation mode so the film never changes.
+        public float A => generationMode ? paramA * 2 - 1 : 0; public float B => generationMode ? paramB * 2 - 1 : 0;
     }
 
     public abstract class DemoScene : IDemoScene

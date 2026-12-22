@@ -1,7 +1,7 @@
 #ifndef WHALE_SWIM
 #define WHALE_SWIM
 // Shared by the skin and the surface particles. CPU mirror: Runtime/Scenes/Life/WhaleGeometry.cs (WhaleSwim).
-float4x4 _WhaleM, _WhaleMP; float _WhaleBend, _WhaleBendP; float _WhaleRest; // 1 = rest pose (generation view)
+float4x4 _WhaleM, _WhaleMP; float _WhaleBend, _WhaleBendP; float _PrevA; float _WhaleRest; // 1 = rest pose (generation view)
 float3 whaleSwim(float3 p,float part,float t,float bend)
 {
     float w=t*1.9;
@@ -12,7 +12,7 @@ float3 whaleSwim(float3 p,float part,float t,float bend)
         p.y=-.78+y*ca+zz*sa; z=1+zz*ca-y*sa; p.z=z*sd; p.x-=sp*.09*sin(w*.5-.5)*k;
     }
     float d=-p.x, s=max(d/14,0); const float pv=13.1; float e=max(d-pv,0), dm=min(d,pv); s=min(s,e>0?pv/14:s);
-    float A=.05+1.15*pow(s+1e-6,2.2), dA=1.15*2.2*pow(s+1e-6,1.2)/14; A*=1-_WhaleRest; dA*=1-_WhaleRest;
+    float A=.05+1.15*pow(s+1e-6,2.2), dA=1.15*2.2*pow(s+1e-6,1.2)/14; A*=(1-_WhaleRest)*(1+_PrevA); dA*=(1-_WhaleRest)*(1+_PrevA);
     float ph=dm*.30-w, yc=A*sin(ph), slope=atan(dA*sin(ph)+A*.30*cos(ph));
     float2 b=float2(-dm+p.y*sin(slope),yc+p.y*cos(slope));
     if(e>0){ float g=slope+.42*cos(ph+.5)*smoothstep(0,.5,e)*(1-_WhaleRest); b=float2(-dm-e*cos(g)+p.y*sin(g),yc+e*sin(g)+p.y*cos(g)); }

@@ -51,14 +51,14 @@ namespace Megademo
             {
                 if (only >= 0 && i != only) continue;
                 if (scenes[i] != null) continue;
-                LoadingLabel = Chapters.Names[i]; LoadingProgress = only >= 0 ? 0.3f : i / 7f; yield return null;
+                LoadingLabel = Chapters.Names[i]; LoadingProgress = only >= 0 ? 0.3f : i / 8f; yield return null;
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 var s = Create(i); var e = s.Initialize(ctx);
                 while (!disposed && e.MoveNext()) yield return e.Current;
                 if (disposed) { s.Dispose(); yield break; }
                 scenes[i] = s; loadMilliseconds[i] = sw.Elapsed.TotalMilliseconds;
             }
-            LoadingProgress = 1; Ready = true;
+            LoadingProgress = .92f; LoadingLabel = "warm"; Ready = true;
         }
         public IDemoScene Scene(int i) => scenes[i];
         public void Unload(int i) { if (scenes[i] == null) return; if (Active == scenes[i]) { Active.Exit(); Active = null; } scenes[i].Dispose(); scenes[i] = null; }
@@ -73,7 +73,7 @@ namespace Megademo
             if (seekSeen != ctx.clock.SeekVersion) { seekSeen = ctx.clock.SeekVersion; Active.Seek(t); cut = true; }
             double prev = cut || lastTime < 0 ? t : lastTime; lastTime = t;
             Shader.SetGlobalFloat(DT, (float)t); Shader.SetGlobalFloat(DTP, (float)prev);
-            Shader.SetGlobalInteger(Dbg, ctx.debug.view); Shader.SetGlobalFloat(Gen, ctx.debug.generationMode ? ctx.debug.generation : 1);
+            Shader.SetGlobalInteger(Dbg, ctx.debug.view); Shader.SetGlobalFloat(Gen, ctx.debug.generationMode ? ctx.debug.generation : 1); Shader.SetGlobalFloat("_PrevA", ctx.debug.A); Shader.SetGlobalFloat("_PrevB", ctx.debug.B);
 
             ctx.previousTime = prev; ctx.evaluatedTime = t;
             ctx.look = Look.Default; ctx.fx.Clear();

@@ -22,10 +22,10 @@ namespace Megademo
         }
         public override void Evaluate(double td)
         {
-            float t = (float)td; ref var l = ref ctx.look; float gen = ctx.debug.generationMode ? ctx.debug.generation : 1, on = M.Smooth(80.6f, 87.5f, t); if (ctx.debug.generationMode) on = M.Smooth(.6f, .8f, gen); float rn = M.Smooth(96.5f, 101, t), wet = .45f + .55f * M.Smooth(88, 100, t); Shader.SetGlobalFloat("_RainAmount", rn);
-            city.Draw(ctx, t, on, wet, 1, gen > .75f); city.monolith.DrawIntact(t, M.Smooth(100, 109.5f, t)); if (gen > .75f) { glow.SetFloat("_Power", 1); Gpu.DrawSprites(glow, city.Cars * 4, new Bounds(Vector3.zero, Vector3.one * 2400)); }
+            float t = (float)td; ref var l = ref ctx.look; float gen = ctx.debug.generationMode ? ctx.debug.generation : 1, on = M.Smooth(80.6f, 87.5f, t); if (ctx.debug.generationMode) on = M.Smooth(.6f, .8f, gen); float rn = Mathf.Clamp01(M.Smooth(96.5f, 101, t) + ctx.debug.A), wet = Mathf.Clamp01(.45f + .55f * M.Smooth(88, 100, t) + .5f * ctx.debug.A), bright = 1 + .9f * ctx.debug.B; Shader.SetGlobalFloat("_RainAmount", rn);
+            city.Draw(ctx, t, on, wet, bright, gen > .75f); city.monolith.DrawIntact(t, M.Smooth(100, 109.5f, t)); if (gen > .75f) { glow.SetFloat("_Power", 1); Gpu.DrawSprites(glow, city.Cars * 4, new Bounds(Vector3.zero, Vector3.one * 2400)); }
             float fall = (t - 80) / 8.2f; stats = new SceneStats { instances = city.Cars + city.plan.buildings.Count, triangles = city.Triangles + 900 * city.Cars }; if (fall < 1.02f && !ctx.debug.generationMode) { lights.SetFloat("_Fall", fall); Gpu.DrawSprites(lights, city.WindowPoints, new Bounds(Vector3.zero, Vector3.one * 3000)); stats.particles += city.WindowPoints; }
-            if (gen > .75f) { halo.SetFloat("_Power", 1); halo.SetFloat("_Haze", .55f + .45f * rn); Gpu.DrawSprites(halo, city.plan.lamps.Count, new Bounds(Vector3.zero, Vector3.one * 3000)); }
+            if (gen > .75f) { halo.SetFloat("_Power", bright); halo.SetFloat("_Haze", .55f + .45f * rn); Gpu.DrawSprites(halo, city.plan.lamps.Count, new Bounds(Vector3.zero, Vector3.one * 3000)); }
             if (rn > .01f) { rain.SetVector("_RainTint", new Vector3(.75f, .74f, .78f)); Gpu.DrawSprites(rain, ctx.quality.rain, new Bounds(ctx.pose.position, Vector3.one * 60)); stats.particles += ctx.quality.rain; }
             Night(ref l, sky, on, .15f + .85f * on, Mathf.Lerp(.0011f, .0042f, M.Smooth(86, 101, t))); ctx.fx.world.Add(fSky); ctx.fx.world.Add(fT); ctx.fx.world.Add(fL);
             l.flash = M.C(.004f, .008f, .018f); l.flashAmount = (1 - M.Smooth(80, 81.4f, t)) * .85f; float o = M.Smooth(109.3f, 110, t); if (o > 0) { l.flash = M.C(.8f, .92f, 1); l.flashAmount = o * o * .8f; }

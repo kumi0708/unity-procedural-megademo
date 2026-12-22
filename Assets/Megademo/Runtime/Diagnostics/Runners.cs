@@ -44,7 +44,7 @@ namespace Megademo
             while (Time.realtimeSinceStartupAsDouble < end)
             {
                 yield return null; Wrap(); var p = b.Perf; var st = b.Director.Active.Stats;
-                list.Add(new S { ch = b.Director.ActiveChapter, t = b.Clock.Time, ms = Time.unscaledDeltaTime * 1000.0, cpu = p.CpuMs, gpu = p.GpuMs, gc = p.GcBytes, draws = p.DrawCount, tris = p.TriCount, parts = st.particles, inst = st.instances, mem = p.MemoryMb });
+                list.Add(new S { ch = b.Director.ActiveChapter, t = b.Clock.Time, ms = Time.unscaledDeltaTime * 1000.0, cpu = p.CpuMs, gpu = p.GpuMs, gc = p.GcBytes, draws = p.DrawCount, tris = st.triangles, parts = st.particles, inst = st.instances, mem = p.MemoryMb });
             }
             Directory.CreateDirectory(Path.GetDirectoryName(path)); string N(double v) => double.IsNaN(v) || v < 0 ? "" : v.ToString("0.###", ic);
             using (var f = new StreamWriter(Path.ChangeExtension(path, ".csv"), false, new UTF8Encoding(false))) { f.WriteLine("engine,commit,run,scene,demo_time_s,frame_ms,cpu_ms,gpu_ms,triangles,draw_calls,visible_particles,visible_instances,memory_mb,width,height,quality"); foreach (var s in list) f.WriteLine($"Unity,{Bootstrap.Commit},{Path.GetFileNameWithoutExtension(path)},{Chapters.Names[s.ch]},{N(s.t)},{N(s.ms)},{N(s.cpu)},{N(s.gpu)},{N(s.tris)},{N(s.draws)},{s.parts},{s.inst},{N(s.mem)},{Screen.width},{Screen.height},{b.Context.quality.level}"); }
