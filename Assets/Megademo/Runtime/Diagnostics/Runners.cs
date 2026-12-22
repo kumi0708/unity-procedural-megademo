@@ -37,7 +37,7 @@ namespace Megademo
         struct S { public int ch; public double t, ms, cpu, gpu; public long gc, draws, tris; public int parts, inst; public float mem; }
         public IEnumerator Run(string path, double warm, double duration)
         {
-            var list = new List<S>(200000); var ic = CultureInfo.InvariantCulture; b.Clock.Loop = true; double start = b.Clock.Time, w = Time.realtimeSinceStartupAsDouble + warm; bool single = b.Args.scene != null; int only = b.Director.ActiveChapter; if (only < 0) only = Chapters.At(start);
+            var list = new List<S>(200000); var ic = CultureInfo.InvariantCulture; b.Clock.Loop = true; double start = b.Clock.Time, w = Time.realtimeSinceStartupAsDouble + warm; bool single = b.Args.scene != null; int only = single ? Chapters.Parse(b.Args.scene) : Chapters.At(start); if (single) b.Clock.Seek(Chapters.Starts[only]);
             void Wrap() { if (single && Chapters.At(b.Clock.Time) != only) b.Clock.Seek(Chapters.Starts[only]); }
             while (Time.realtimeSinceStartupAsDouble < w) { Wrap(); yield return null; }
             b.Clock.Seek(single ? Chapters.Starts[only] : 0); GC.Collect(); for (int i = 0; i < 8; i++) yield return null; double end = Time.realtimeSinceStartupAsDouble + duration;
