@@ -1,0 +1,5 @@
+#ifndef MD_SPACE
+#define MD_SPACE
+float3 starLayer(float3 d,float s,float dens){ float3 a=abs(d); float2 uv; float f; if(a.x>a.y&&a.x>a.z){ uv=d.yz/a.x; f=d.x>0?0:1; } else if(a.y>a.z){ uv=d.xz/a.y; f=d.y>0?2:3; } else { uv=d.xy/a.z; f=d.z>0?4:5; } uv*=s; float2 c=floor(uv), q=frac(uv)-.5; float3 h=hash33(float3(c,f*17+s)); if(h.x>dens) return 0; float2 o=(h.yz-.5)*.7; float r=length(q-o)/s; float b=pow(frac(h.x*91.7),7)*3+.09; float w=max(fwidth(uv.x)/s,.0002); w=min(w,.004); float g=exp(-r*r/(w*w*1.1)); return g*b*lerp(float3(1.,.72,.48),float3(.62,.78,1.),frac(h.y*37))*min(1,(.0009/w)*(.0009/w)*1.6); }
+float3 starField(float3 d){ float3 c=starLayer(d,22,.30)*1.5+starLayer(d,55,.38)+starLayer(d,120,.42)*.6; float3 n=N3L(d*.22+.4,1).xyz, m=N3L(d*.9+.1,1).xyz; float band=exp(-pow(dot(d,normalize(float3(.32,.86,.25)))*3.1,2)); float neb=saturate(n.x*1.5-.42)*saturate(m.x*1.5-.30); float dust=smoothstep(.45,.66,m.y*.6+n.y*.5); c+=band*(neb*float3(.055,.040,.085)*2.2+float3(.020,.020,.030))*(1-.75*dust); c+=pow(saturate(n.x-.40),2)*float3(.10,.030,.055)*1.2+pow(saturate(n.z-.42),2)*float3(.010,.045,.085)*1.4; return c; }
+#endif

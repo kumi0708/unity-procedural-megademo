@@ -29,7 +29,7 @@ namespace Megademo
         public void Draw()
         {
             if (Count <= 0) return;
-            var rp = new RenderParams(material) { matProps = props, worldBounds = bounds, shadowCastingMode = shadows, receiveShadows = true, motionVectorMode = motion ? MotionVectorGenerationMode.Object : MotionVectorGenerationMode.Camera };
+            var rp = new RenderParams(material) { matProps = props, worldBounds = new Bounds(Vector3.zero, 2 * (new Vector3(Mathf.Abs(bounds.center.x), Mathf.Abs(bounds.center.y), Mathf.Abs(bounds.center.z)) + bounds.extents)), /* Unity uses the bounds centre as the object origin, so it must stay at zero */ shadowCastingMode = shadows, receiveShadows = true, motionVectorMode = motion ? MotionVectorGenerationMode.Object : MotionVectorGenerationMode.Camera };
             if (IndirectSupported) Graphics.RenderMeshIndirect(rp, mesh, args);
             else Graphics.RenderMeshPrimitives(rp, mesh, 0, Count);
         }

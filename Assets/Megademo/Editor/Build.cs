@@ -20,6 +20,7 @@ namespace Megademo.Editor
             bool dev = Arg("-mdConfig", "Release") == "Development";
             string dir = Path.GetFullPath(Path.Combine("Builds", dev ? "Development" : "Release"));
             Directory.CreateDirectory(dir);
+            AppIcon.Apply();
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { Setup.ScenePath },

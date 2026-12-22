@@ -12,7 +12,15 @@ namespace Megademo.Editor
         static readonly LitDef[] Lits =
         {
             new LitDef { name = "Whale", include = "Whale.hlsl", cull = "Back" },
+            new LitDef { name = "WhaleGen", include = "Whale.hlsl", cull = "Off", defines = "#define MD_CLIP\n    #define MD_WHALE_GEN" },
             new LitDef { name = "Fish", include = "Fish.hlsl", cull = "Off", defines = "#define MD_DOUBLESIDED" },
+            new LitDef { name = "Terrain", include = "Terrain.hlsl", cull = "Back" },
+            new LitDef { name = "Tree", include = "Tree.hlsl", cull = "Off", defines = "#define MD_CLIP\n    #define MD_DOUBLESIDED" },
+            new LitDef { name = "City", include = "City.hlsl", cull = "Back" },
+            new LitDef { name = "Car", include = "Car.hlsl", cull = "Back" },
+            new LitDef { name = "Monolith", include = "Monolith.hlsl", cull = "Back" },
+            new LitDef { name = "Debris", include = "Debris.hlsl", cull = "Back" },
+            new LitDef { name = "Ship", include = "Ship.hlsl", cull = "Back" },
         };
 
         public static void GenerateAll()

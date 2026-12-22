@@ -84,7 +84,7 @@ namespace Megademo
             lookController.Apply(ctx.look, cameras.Free, cam);
             if (ctx.look.flashAmount > 0.001f)
             {
-                flash.SetColor("_Color", ctx.look.flash); flash.SetFloat("_Amount", Mathf.Clamp01(ctx.look.flashAmount)); ctx.fx.post.Add(flashFx);
+                flash.SetColor("_Color", ctx.look.flash); flash.SetFloat("_Amount", Mathf.Clamp01(ctx.look.flashAmount) * (ctx.look.flash.maxColorComponent > .3f ? ctx.flashScale : 1)); ctx.fx.post.Add(flashFx);
             }
             if (cut) HDCamera.GetOrCreate(cam).Reset();
         }

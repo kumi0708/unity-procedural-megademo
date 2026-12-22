@@ -23,9 +23,20 @@ namespace Megademo
             Speed = Speeds[(i + 1) % Speeds.Length];
         }
 
+        // Exploration: time swings back and forth inside [regionA, regionB]. Every chapter is a pure function of time, so this is seamless.
+        double regionA, regionB; int dir = 1; public bool HasRegion { get; private set; }
+        public void SetRegion(double a, double b) { regionA = a; regionB = Math.Max(a + .1, b); HasRegion = true; dir = 1; }
+        public void ClearRegion() { HasRegion = false; dir = 1; }
+
         public void Tick(double realDelta)
         {
             if (Paused || realDelta <= 0) return;
+            if (HasRegion)
+            {
+                // ease near both ends so the turn is not visible as a jolt
+                double edge = Math.Min(Time - regionA, regionB - Time), ease = Math.Clamp(.12 + edge / .8, .12, 1);
+                Time += realDelta * Speed * dir * ease; if (Time >= regionB) { Time = regionB; dir = -1; } else if (Time <= regionA) { Time = regionA; dir = 1; } return;
+            }
             Time += realDelta * Speed;
             if (Time >= Duration)
             {

@@ -52,6 +52,7 @@ namespace Megademo.Editor
             var q = JsonUtility.FromJson<Request>(job);
             try
             {
+                Generation.GenerateShaders(); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); // again: the generator itself may just have been recompiled
                 Setup.CreateLibrary(); ShaderUtil.allowAsyncCompilation = false;
                 EditorSceneManager.OpenScene(Setup.ScenePath);
                 var args = new System.Collections.Generic.List<string> { "--demo-quality", string.IsNullOrEmpty(q.quality) ? "High" : q.quality, "--demo-capture-plan", q.plan };

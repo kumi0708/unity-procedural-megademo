@@ -1,97 +1,200 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using static Megademo.UiKit;
 
 namespace Megademo
 {
-    /// UI Toolkit HUD built entirely in C#. Text is refreshed at 5 Hz to stay out of the frame budget.
+    public enum UiScreen { None, Title, Chapters, Spots, Settings, Help, Pause }
+
+    /// The application's whole interface: title, chapter and place selection, playback bar, exploration bar, settings, guide, technical and generation panels.
     public sealed class DemoHud : IDisposable
     {
-        readonly Bootstrap boot; readonly GameObject go; readonly PanelSettings panel; readonly VisualElement root, loading, bar, fill, side, bottom, menu, gen, title; readonly Label loadLabel, stat, timeLabel, chapter, help, genLabel, titleText, titleSub;
-        readonly Slider genSlider, seedSlider, swimSlider; readonly VisualElement marks; bool visible; float nextText; bool dragging; public bool MenuOpen { get; private set; }
-        static readonly Color Ink = new Color(.93f, .96f, 1f), Dim = new Color(.93f, .96f, 1f, .62f), Glass = new Color(.02f, .035f, .06f, .72f), Accent = new Color(.45f, .85f, 1f);
+        readonly Bootstrap boot; readonly GameObject go; readonly PanelSettings panel; readonly VisualElement root;
+        VisualElement loading, fill, side, film, explore, gen, caption, end, screen, marks, head, toast, spotHead; Label loadLabel, stat, timeLabel, chapterLabel, genLabel, capTitle, capSub, toastText, spotName, freeLabel, exploreTime; Slider genSlider, seedSlider, swimSlider, spotSlider, fovSlider, speedSlider; Icon playIcon, loopIcon, soundIcon, freezeIcon; Button loopBtn, speedBtn;
+        bool visible, dragging, wasPaused, fromTitle, tech; float nextText, idle, toastUntil; int captionFor = -1; Vector2 lastMouse;
+        public UiScreen Screen_ { get; private set; } public bool MenuOpen => Screen_ != UiScreen.None; public ExploreSpot Spot { get; private set; } public bool Interactive { get; set; }
+        AppSettings Set => boot.Settings; bool Exploring => Spot != null;
 
-        public bool Visible { get => visible; set { visible = value; side.style.display = bottom.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; } }
+        public bool Visible { get => visible; set { visible = value; idle = 0; Bars(); } }
+        public bool Tech { get => tech; set { tech = value; side.style.display = value ? DisplayStyle.Flex : DisplayStyle.None; } }
+
         public DemoHud(Bootstrap b)
         {
-            boot = b; go = new GameObject("HUD"); go.transform.SetParent(b.transform, false); panel = ScriptableObject.CreateInstance<PanelSettings>(); panel.themeStyleSheet = b.assets.panelTheme; panel.scaleMode = PanelScaleMode.ScaleWithScreenSize; panel.referenceResolution = new Vector2Int(1920, 1080); panel.match = 1; panel.sortingOrder = 10;
-            var doc = go.AddComponent<UIDocument>(); doc.panelSettings = panel; root = doc.rootVisualElement; root.style.flexGrow = 1; root.pickingMode = PickingMode.Ignore;
-            // loading
-            loading = Box(root, new Color(.004f, .006f, .012f, 1)); loading.style.position = Position.Absolute; loading.style.left = loading.style.top = loading.style.right = loading.style.bottom = 0; loading.style.justifyContent = Justify.Center; loading.style.alignItems = Align.Center;
-            Text(loading, "BEYOND THE EDITOR", 44, Ink).style.letterSpacing = 14; loadLabel = Text(loading, "", 18, Dim); loadLabel.style.marginTop = 18; bar = Box(loading, new Color(1, 1, 1, .12f)); bar.style.width = 420; bar.style.height = 2; bar.style.marginTop = 22; fill = Box(bar, Accent); fill.style.height = 2; fill.style.width = 0;
-            // technical panel
-            side = Box(root, Glass); side.style.position = Position.Absolute; side.style.left = 24; side.style.top = 24; Pad(side, 14, 16); stat = Text(side, "", 17, Ink); stat.style.whiteSpace = WhiteSpace.Pre;
-            // timeline
-            bottom = Box(root, Glass); bottom.style.position = Position.Absolute; bottom.style.left = 24; bottom.style.right = 24; bottom.style.bottom = 20; Pad(bottom, 10, 16);
-            var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.justifyContent = Justify.SpaceBetween; bottom.Add(row); chapter = Text(row, "", 20, Ink); timeLabel = Text(row, "", 20, Ink);
-            marks = Box(bottom, new Color(1, 1, 1, .10f)); marks.style.height = 22; marks.style.marginTop = 8; marks.style.marginBottom = 8;
-            for (int i = 0; i < 7; i++) { var m = Box(marks, new Color(1, 1, 1, .5f)); m.pickingMode = PickingMode.Ignore; m.style.position = Position.Absolute; m.style.left = Length.Percent((float)(Chapters.Starts[i] / 1.8)); m.style.width = 1; m.style.top = 0; m.style.bottom = 0; var n = Text(marks, (i + 1) + " " + Chapters.Names[i], 14, Dim); n.pickingMode = PickingMode.Ignore; n.style.position = Position.Absolute; n.style.left = Length.Percent((float)(Chapters.Starts[i] / 1.8)); n.style.marginLeft = 5; n.style.top = 1; }
-            head = Box(marks, Accent); head.pickingMode = PickingMode.Ignore; head.style.position = Position.Absolute; head.style.width = 3; head.style.top = -3; head.style.bottom = -3;
-            marks.RegisterCallback<PointerDownEvent>(e => { dragging = true; marks.CapturePointer(e.pointerId); Scrub(e.localPosition.x); }); marks.RegisterCallback<PointerMoveEvent>(e => { if (dragging) Scrub(e.localPosition.x); }); marks.RegisterCallback<PointerUpEvent>(e => { dragging = false; marks.ReleasePointer(e.pointerId); });
-            help = Text(bottom, "SPACE play/pause   LEFT/RIGHT 5 s   1-7 chapter   F speed   R director/free camera   WASD QE + drag   TAB technical/debug   G generation   L loop   H hide   ESC menu", 14, Dim);
-            // generation panel
-            gen = Box(root, Glass); gen.style.position = Position.Absolute; gen.style.right = 24; gen.style.top = 24; gen.style.width = 430; Pad(gen, 14, 16); Text(gen, "GENERATION", 20, Accent); genLabel = Text(gen, "", 16, Ink); genLabel.style.whiteSpace = WhiteSpace.Normal; genSlider = Slide(gen, "Step", 0, 1, 1, v => boot.Context.debug.generation = v);
-            seedSlider = Slide(gen, "Preview parameter A", 0, 1, .5f, v => { boot.Context.debug.paramA = v; }); swimSlider = Slide(gen, "Preview parameter B", 0, 1, .5f, v => { boot.Context.debug.paramB = v; }); Btn(gen, "Reset to original seed and settings", ResetGeneration); gen.style.display = DisplayStyle.None;
-            // menu
-            menu = Box(root, new Color(.004f, .008f, .016f, .86f)); menu.style.position = Position.Absolute; menu.style.left = menu.style.right = menu.style.top = menu.style.bottom = 0; menu.style.justifyContent = Justify.Center; menu.style.alignItems = Align.Center; Text(menu, "BEYOND THE EDITOR", 40, Ink).style.marginBottom = 26;
-            Btn(menu, "Resume", () => Menu(false)); Btn(menu, "Replay from the first light", () => { boot.Clock.Seek(0); boot.Clock.Paused = false; Menu(false); }); loopBtn = Btn(menu, "", () => { boot.Clock.Loop = !boot.Clock.Loop; LoopText(); }); Btn(menu, "Cinematic / Free camera", () => { DemoInput.ToggleFree(boot); Menu(false); }); Btn(menu, "Show / hide HUD", () => { Visible = !Visible; Menu(false); }); Btn(menu, "Quit", () => Bootstrap.Quit(0)); menu.style.display = DisplayStyle.None; LoopText();
-            // end title
-            title = new VisualElement { pickingMode = PickingMode.Ignore }; title.style.position = Position.Absolute; title.style.left = title.style.right = 0; title.style.top = Length.Percent(60); title.style.alignItems = Align.Center; root.Add(title); titleText = Text(title, "BEYOND THE EDITOR", 46, Ink); titleText.style.letterSpacing = 18; titleSub = Text(title, "one light, generated by code", 20, Dim); titleSub.style.letterSpacing = 6; titleSub.style.marginTop = 10; title.style.opacity = 0;
-            Visible = false;
+            boot = b; go = new GameObject("HUD"); go.transform.SetParent(b.transform, false); panel = ScriptableObject.CreateInstance<PanelSettings>(); panel.themeStyleSheet = b.assets.panelTheme; panel.scaleMode = PanelScaleMode.ScaleWithScreenSize; panel.match = 1; panel.sortingOrder = 10;
+            var doc = go.AddComponent<UIDocument>(); doc.panelSettings = panel; root = doc.rootVisualElement; root.style.flexGrow = 1; root.pickingMode = PickingMode.Ignore; Build(true);
         }
-        readonly VisualElement head; readonly Button loopBtn;
-        void LoopText() => loopBtn.text = "Loop: " + (boot.Clock.Loop ? "on" : "off");
-        static VisualElement Box(VisualElement p, Color c) { var e = new VisualElement(); e.style.backgroundColor = c; p.Add(e); return e; }
-        static void Pad(VisualElement e, float v, float h) { e.style.paddingTop = e.style.paddingBottom = v; e.style.paddingLeft = e.style.paddingRight = h; e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = 4; }
-        static Label Text(VisualElement p, string s, int size, Color c) { var l = new Label(s); l.style.fontSize = size; l.style.color = c; l.style.marginLeft = l.style.marginRight = 0; p.Add(l); return l; }
-        static Button Btn(VisualElement p, string s, Action a) { var b = new Button(a) { text = s, focusable = false }; b.style.fontSize = 19; b.style.color = Ink; b.style.backgroundColor = new Color(1, 1, 1, .07f); b.style.width = 380; b.style.height = 42; b.style.marginTop = 6; b.style.borderTopWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = b.style.borderRightWidth = 0; p.Add(b); return b; }
-        static Slider Slide(VisualElement p, string s, float a, float b, float v, Action<float> f) { var l = Text(p, s, 15, Dim); l.style.marginTop = 10; var e = new Slider(a, b) { value = v, focusable = false }; e.style.height = 24; e.RegisterValueChangedCallback(x => f(x.newValue)); p.Add(e); return e; }
-        void Scrub(float x) => boot.Clock.Seek(Mathf.Clamp01(x / Mathf.Max(1, marks.resolvedStyle.width)) * DemoClock.Duration);
-        public void ResetGeneration() { genSlider.value = 1; seedSlider.value = .5f; swimSlider.value = .5f; }
-        public void Menu(bool on) { MenuOpen = on; menu.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; if (on) wasPaused = boot.Clock.Paused; boot.Clock.Paused = on || wasPaused; LoopText(); }
-        bool wasPaused;
-        public void SetGeneration(bool on) { boot.Context.debug.generationMode = on; gen.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; if (!on) ResetGeneration(); }
-        public bool PointerOver { get { if (dragging || MenuOpen) return true; var m = Mouse.current; if (m == null || root.panel == null) return false; var s = m.position.ReadValue(); var p = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(s.x, Screen.height - s.y)); return root.panel.Pick(p) != null; } }
-        public void UpdateLoading() { if (boot.Director == null) return; loadLabel.text = "generating " + boot.Director.LoadingLabel; fill.style.width = Length.Percent(boot.Director.LoadingProgress * 100); }
-        public void LoadingDone() => loading.style.display = DisplayStyle.None;
+        void Build(bool load)
+        {
+            Ja = Set.Japanese; root.Clear(); panel.referenceResolution = new Vector2Int(Mathf.RoundToInt(1920 / Set.uiScale), Mathf.RoundToInt(1080 / Set.uiScale)); ApplyFont(root); captionFor = -1;
+            BuildCaptions(); BuildFilm(); BuildExplore(); BuildTech(); BuildGeneration();
+            screen = Fill(new VisualElement()); screen.style.display = DisplayStyle.None; root.Add(screen);
+            toast = Box(root, Glass); toast.pickingMode = PickingMode.Ignore; toast.style.position = Position.Absolute; toast.style.alignSelf = Align.Center; toast.style.top = 32; Pad(toast, 12, 24); Round(toast, 24); toast.style.opacity = 0; Ease(toast, "opacity"); toastText = Text(toast, "", 18, Ink);
+            loading = Fill(Box(root, new Color(.004f, .006f, .012f, 1))); loading.style.justifyContent = Justify.Center; loading.style.alignItems = Align.Center; loading.style.display = load ? DisplayStyle.Flex : DisplayStyle.None; Ease(loading, "opacity");
+            Text(loading, "BEYOND THE EDITOR", 44, Ink).style.letterSpacing = 14; loadLabel = Text(loading, "", 18, Dim); loadLabel.style.marginTop = 18; var bar = Box(loading, new Color(1, 1, 1, .12f)); bar.style.width = 420; bar.style.height = 3; bar.style.marginTop = 22; fill = Box(bar, Accent); fill.style.height = 3; fill.style.width = 0;
+            Tech = tech; Bars();
+        }
 
+        // ---------------------------------------------------------------- overlays
+        void BuildCaptions()
+        {
+            caption = new VisualElement { pickingMode = PickingMode.Ignore }; caption.style.position = Position.Absolute; caption.style.left = 72; caption.style.bottom = 150; caption.style.opacity = 0; root.Add(caption); capSub = Text(caption, "", 18, Accent); capSub.style.letterSpacing = 6; capTitle = Text(caption, "", 46, Ink); capTitle.style.letterSpacing = 4;
+            end = new VisualElement { pickingMode = PickingMode.Ignore }; end.style.position = Position.Absolute; end.style.left = end.style.right = 0; end.style.top = Length.Percent(62); end.style.alignItems = Align.Center; end.style.opacity = 0; root.Add(end); Text(end, "BEYOND THE EDITOR", 46, Ink).style.letterSpacing = 18; var s = Text(end, L("ひとつの光から、すべてコードで", "one light, generated by code"), 20, Dim); s.style.letterSpacing = 6; s.style.marginTop = 10;
+        }
+        static VisualElement Bar(VisualElement root) { var b = Box(root, Glass); b.style.position = Position.Absolute; b.style.left = b.style.right = 32; b.style.bottom = 28; Pad(b, 14, 22); Round(b, 12); Border(b, Line, 1); Ease(b, "opacity"); return b; }
+        void BuildFilm()
+        {
+            film = Bar(root); marks = new VisualElement(); marks.style.height = 34; marks.style.marginBottom = 8; film.Add(marks);
+            var line = Box(marks, new Color(1, 1, 1, .20f)); line.pickingMode = PickingMode.Ignore; line.style.position = Position.Absolute; line.style.left = line.style.right = 0; line.style.height = 4; line.style.top = 6; Round(line, 2);
+            for (int i = 0; i < 7; i++) { float x = (float)(Chapters.Starts[i] / DemoClock.Duration * 100); var m = Box(marks, new Color(1, 1, 1, .75f)); m.pickingMode = PickingMode.Ignore; m.style.position = Position.Absolute; m.style.left = Length.Percent(x); m.style.width = 2; m.style.top = 2; m.style.height = 12; var n = Text(marks, Names(i), 14, Dim); n.style.position = Position.Absolute; n.style.left = Length.Percent(x); n.style.top = 16; if (i == 6) n.style.marginLeft = -2; }
+            head = Box(marks, Accent); head.pickingMode = PickingMode.Ignore; head.style.position = Position.Absolute; head.style.width = head.style.height = 14; head.style.top = 1; head.style.marginLeft = -7; Round(head, 7);
+            marks.RegisterCallback<PointerDownEvent>(e => { dragging = true; marks.CapturePointer(e.pointerId); Scrub(e.localPosition.x); }); marks.RegisterCallback<PointerMoveEvent>(e => { if (dragging) Scrub(e.localPosition.x); }); marks.RegisterCallback<PointerUpEvent>(e => { dragging = false; marks.ReleasePointer(e.pointerId); });
+            var row = Row(film, Justify.SpaceBetween); var l = Row(row);
+            IconBtn(l, "back", "-5 s", () => boot.Clock.Step(-5)); playIcon = (Icon)IconBtn(l, "pause", "Space", () => boot.Clock.Paused = !boot.Clock.Paused, 52)[0]; IconBtn(l, "next", "+5 s", () => boot.Clock.Step(5));
+            chapterLabel = Text(l, "", 20, Ink, true); chapterLabel.style.marginLeft = 14; timeLabel = Text(l, "", 17, Dim); timeLabel.style.marginLeft = 18;
+            var r = Row(row); speedBtn = Btn(r, "1x", () => boot.Clock.CycleSpeed(), 17, false); speedBtn.style.height = 40; speedBtn.style.width = 76; Pad(speedBtn, 0, 4); speedBtn.style.marginRight = 6; loopIcon = (Icon)(loopBtn = IconBtn(r, "loop", "L", () => boot.Clock.Loop = !boot.Clock.Loop))[0];
+            soundIcon = (Icon)IconBtn(r, "sound", "M", ToggleMute)[0]; IconBtn(r, "gen", "G", () => SetGeneration(!boot.Context.debug.generationMode)); IconBtn(r, "photo", "P", Photo); IconBtn(r, "menu", "Esc", () => Open(UiScreen.Pause));
+            var free = Btn(r, L("この場所を自由に見る", "Look around here"), ExploreHere, 18, false); free.style.marginLeft = 8; free.style.height = 44;
+        }
+        void BuildExplore()
+        {
+            explore = Bar(root); var row = Row(explore, Justify.SpaceBetween); var l = Row(row); var back = Btn(l, L("◀ 場所を選ぶ", "◀ Places"), () => Open(UiScreen.Spots), 17, false); back.style.height = 40; var names = new VisualElement(); names.style.marginLeft = 18; l.Add(names); spotName = Text(names, "", 21, Ink, true); freeLabel = Text(names, "", 15, Dim);
+            var r = Row(row); freezeIcon = (Icon)IconBtn(r, "pause", "Space", () => boot.Clock.Paused = !boot.Clock.Paused, 48)[0]; exploreTime = Text(r, "", 15, Dim); exploreTime.style.width = 92; exploreTime.style.marginLeft = 4; spotSlider = Slide(r, 0, 1, 0, v => { if (Exploring) { boot.Clock.Seek(Mathf.Lerp(Spot.a, Spot.b, v)); } }, 260);
+            Label Cap(string s) { var t = Text(r, s, 15, Dim); t.style.marginLeft = 22; t.style.marginRight = 8; return t; } Cap(L("時間", "Time")); speedSlider = Slide(r, .1f, 2, 1, v => boot.Clock.SetSpeed(v), 110); Cap(L("画角", "FOV")); fovSlider = Slide(r, 20, 100, 60, v => boot.Director.cameras.fov = v, 110);
+            var gap = new VisualElement(); gap.style.width = 14; r.Add(gap); IconBtn(r, "loop", "Home", ResetView); IconBtn(r, "photo", "P", Photo); IconBtn(r, "menu", "Esc", () => Open(UiScreen.Pause));
+            var hint = Row(explore, Justify.Center); hint.style.marginTop = 10; foreach (var s in new[] { ("W A S D", L("移動", "move")), ("Q / E", L("下降 / 上昇", "down / up")), (L("ドラッグ", "Drag"), L("見回す", "look")), (L("ホイール", "Wheel"), L("移動速度", "speed")), ("Shift", L("高速", "fast")), ("Space", L("時間停止", "freeze time")), ("H", L("画面だけにする", "hide interface")) }) { var k = Box(hint, new Color(1, 1, 1, .10f)); Pad(k, 2, 9); Round(k, 5); Text(k, s.Item1, 14, Ink); var t = Text(hint, s.Item2, 14, Dim); t.style.marginLeft = 7; t.style.marginRight = 22; }
+        }
+        void BuildTech() { side = Box(root, Glass); side.pickingMode = PickingMode.Ignore; side.style.position = Position.Absolute; side.style.left = 32; side.style.top = 28; Pad(side, 14, 18); Round(side, 10); Border(side, Line, 1); stat = Text(side, "", 16, Ink); stat.style.whiteSpace = WhiteSpace.Pre; }
+        void BuildGeneration()
+        {
+            gen = Box(root, Glass); gen.style.position = Position.Absolute; gen.style.right = 32; gen.style.top = 28; gen.style.width = 430; Pad(gen, 18, 22); Round(gen, 10); Border(gen, Line, 1); Text(gen, L("生成過程を見る", "How it is generated"), 22, Accent, true); genLabel = Text(gen, "", 17, Ink); genLabel.style.whiteSpace = WhiteSpace.Normal; genLabel.style.marginTop = 6; genLabel.style.marginBottom = 8;
+            Slider S(string s, float v, Action<float> f) { var t = Text(gen, s, 15, Dim); t.style.marginTop = 10; return Slide(gen, 0, 1, v, f, 380); } genSlider = S(L("段階", "Step"), 1, v => boot.Context.debug.generation = v); seedSlider = S(L("試し変更 A", "Preview parameter A"), .5f, v => boot.Context.debug.paramA = v); swimSlider = S(L("試し変更 B", "Preview parameter B"), .5f, v => boot.Context.debug.paramB = v);
+            var row = Row(gen); row.style.marginTop = 16; Btn(row, L("元の設定に戻す", "Reset"), ResetGeneration, 16, false).style.height = 38; var c = Btn(row, L("閉じる", "Close"), () => SetGeneration(false), 16, false); c.style.height = 38; c.style.marginLeft = 8; gen.style.display = boot.Context.debug.generationMode ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // ---------------------------------------------------------------- full-screen menus
+        static readonly string[] JaNames = { "起源", "大地", "生命", "文明", "崩壊", "彼方", "回帰" }, JaNotes = { "ひとつの光、銀河、ブラックホール", "惑星、渓谷、森、朝焼けの海", "クジラと魚群、光への変容", "雨の夜、生きて動く都市", "モノリスの崩壊と浮遊する破片", "艦隊、光跡、フラクタル回廊", "すべての記憶が一点の光へ" }, EnNotes = { "One light, a galaxy, a black hole", "Planet, valley, forest, dawn sea", "A whale, a shoal, a body of light", "A living city on a rainy night", "A monolith falls and floats", "Fleet, trails, fractal corridor", "Every memory returns to one point" };
+        public static string Names(int i) => Ja ? JaNames[i] : Chapters.Names[i];
+        public void Menu(bool on) { if (on) Open(UiScreen.Pause); else Close(); }
+        public void Open(UiScreen s)
+        {
+            if (Screen_ == UiScreen.None) { wasPaused = boot.Clock.Paused; fromTitle = false; } if (s == UiScreen.Title) fromTitle = true; Screen_ = s; if (s == UiScreen.Pause || (!fromTitle && s != UiScreen.Title)) boot.Clock.Paused = true;
+            screen.Clear(); screen.style.display = DisplayStyle.Flex; screen.style.backgroundColor = s == UiScreen.Title ? Clear : new Color(.006f, .012f, .022f, fromTitle ? .80f : .72f); screen.style.opacity = 1; UnityEngine.Cursor.visible = true;
+            switch (s) { case UiScreen.Title: BuildTitle(); break; case UiScreen.Chapters: BuildCards(L("章を選ぶ", "Chapters"), 7, i => Names(i), i => Ja ? JaNotes[i] : EnNotes[i], i => "c" + (i + 1), i => PlayFilm(Chapters.Starts[i])); break; case UiScreen.Spots: BuildCards(L("自由に探索する場所", "Places to explore"), ExploreSpot.All.Length, i => L(ExploreSpot.All[i].ja, ExploreSpot.All[i].en), i => L(ExploreSpot.All[i].noteJa, ExploreSpot.All[i].noteEn), i => "s" + (i + 1), i => Explore(ExploreSpot.All[i])); break; case UiScreen.Settings: BuildSettings(); break; case UiScreen.Help: BuildHelp(); break; case UiScreen.Pause: BuildPause(); break; }
+            Bars(); var first = screen.Query<Button>().Where(b => b.focusable).First(); first?.schedule.Execute(() => { if (gamepadNav) first.Focus(); }); 
+        }
+        public void Close() { if (fromTitle && Screen_ == UiScreen.Title) return; if (Screen_ == UiScreen.None) return; Screen_ = UiScreen.None; screen.style.display = DisplayStyle.None; screen.Clear(); boot.Clock.Paused = wasPaused; Bars(); }
+        public void Back() { if (Screen_ == UiScreen.None) Open(UiScreen.Pause); else if (Screen_ == UiScreen.Pause) Close(); else if (Screen_ != UiScreen.Title) Open(fromTitle ? UiScreen.Title : UiScreen.Pause); }
+        bool gamepadNav; public void UsedKeys() { if (gamepadNav) return; gamepadNav = true; if (MenuOpen) screen.Query<Button>().Where(b => b.focusable).First()?.Focus(); }
+
+        void BuildTitle()
+        {
+            var shade = new VisualElement { pickingMode = PickingMode.Ignore }; Fill(shade); shade.style.width = Length.Percent(55); shade.style.right = StyleKeyword.Auto; shade.style.backgroundColor = new Color(.004f, .010f, .018f, .42f); screen.Add(shade);
+            var col = new VisualElement(); col.style.position = Position.Absolute; col.style.left = 120; col.style.top = 0; col.style.bottom = 0; col.style.width = 760; col.style.justifyContent = Justify.Center; screen.Add(col);
+            var t = Text(col, "BEYOND\nTHE EDITOR", 84, Ink, true); t.style.letterSpacing = 10; t.style.whiteSpace = WhiteSpace.Pre; var s = Text(col, L("宇宙、大地、生命、文明、崩壊、そして光へ。\n形も質感も動きも音楽も、すべてコードから生まれる3分間。", "Cosmos, earth, life, city, collapse, and back to light.\nThree minutes in which every shape, texture, motion and note is generated by code."), 20, Dim); s.style.whiteSpace = WhiteSpace.Normal; Margin(s, 22, 0, 40, 4);
+            Button B(string a, Action f, bool main = false) { var b = Btn(col, a, f, main ? 24 : 20); b.style.width = 400; b.style.height = main ? 64 : 50; b.style.marginBottom = 10; b.style.unityTextAlign = TextAnchor.MiddleLeft; Pad(b, 0, 26); if (main) Toggle(b, true); return b; }
+            B(L("はじめから鑑賞する", "Watch the film"), () => PlayFilm(0), true); B(L("自由に探索する", "Explore freely"), () => Open(UiScreen.Spots), true); B(L("章を選ぶ", "Chapters"), () => Open(UiScreen.Chapters)); B(L("設定", "Settings"), () => Open(UiScreen.Settings)); B(L("操作ガイド", "Controls"), () => Open(UiScreen.Help)); B(L("終了", "Quit"), () => Bootstrap.Quit(0));
+        }
+        VisualElement Page(string title, float width)
+        {
+            var c = Fill(new VisualElement()); c.style.alignItems = Align.Center; c.style.justifyContent = Justify.Center; screen.Add(c); var p = new VisualElement(); p.style.width = width; p.style.maxWidth = Length.Percent(94); p.style.maxHeight = Length.Percent(94); c.Add(p);
+            var h = Row(p, Justify.SpaceBetween); h.style.marginBottom = 24; Text(h, title, 36, Ink, true); Btn(h, L("戻る", "Back"), Back, 18); return p;
+        }
+        void BuildCards(string title, int n, Func<int, string> name, Func<int, string> note, Func<int, string> thumb, Action<int> go)
+        {
+            var p = Page(title, 1640); var grid = Row(p); grid.style.flexWrap = Wrap.Wrap; grid.style.alignItems = Align.FlexStart;
+            for (int i = 0; i < n; i++)
+            {
+                int k = i; var b = Btn(grid, "", () => go(k)); b.style.width = 394; b.style.height = 262; Pad(b, 0, 0); Margin(b, 0, 16, 16, 0); b.style.overflow = Overflow.Hidden; b.style.alignItems = Align.Stretch; b.style.flexDirection = FlexDirection.Column; b.style.justifyContent = Justify.FlexEnd; Round(b, 10);
+                var tex = Thumb(thumb(i)); var im = Box(b, Color.HSVToRGB(.52f + .06f * i % 1, .5f, .16f)); im.pickingMode = PickingMode.Ignore; im.style.flexGrow = 1; if (tex) { im.style.backgroundImage = tex; im.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover); im.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center); im.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center); }
+                var f = Box(b, new Color(.012f, .022f, .038f, .92f)); f.pickingMode = PickingMode.Ignore; Pad(f, 10, 16); f.style.alignItems = Align.FlexStart; Text(f, name(i), 21, Ink, true); Text(f, note(i), 15, Dim).style.marginTop = 2;
+            }
+        }
+        void BuildPause()
+        {
+            var p = Page(L("一時停止", "Paused"), 460); Button B(string a, Action f, bool main = false) { var b = Btn(p, a, f); b.style.height = 54; b.style.marginBottom = 10; if (main) Toggle(b, true); return b; }
+            B(L("続ける", "Resume"), () => { Close(); boot.Clock.Paused = false; }, true); if (Exploring) B(L("ここから映像に戻る", "Return to the film from here"), () => PlayFilm(boot.Clock.Time)); else B(L("この場所を自由に見る", "Look around here"), ExploreHere); B(L("探索する場所を選ぶ", "Places to explore"), () => Open(UiScreen.Spots)); B(L("章を選ぶ", "Chapters"), () => Open(UiScreen.Chapters)); B(L("設定", "Settings"), () => Open(UiScreen.Settings)); B(L("操作ガイド", "Controls"), () => Open(UiScreen.Help)); B(L("タイトルへ", "Title screen"), ShowTitle); B(L("終了", "Quit"), () => Bootstrap.Quit(0));
+        }
+        void BuildSettings()
+        {
+            var p = Page(L("設定", "Settings"), 980); var s = Set; var list = Box(p, Glass); Round(list, 12); Pad(list, 10, 28); VisualElement R(string a, string note = null) { var r = Row(list, Justify.SpaceBetween); r.style.height = 58; r.style.borderBottomWidth = 1; r.style.borderBottomColor = new Color(1, 1, 1, .07f); var t = new VisualElement(); r.Add(t); Text(t, a, 19, Ink); if (note != null) Text(t, note, 14, Dim); var c = Row(r, Justify.FlexEnd); c.style.width = 430; return c; }
+            void Pick(VisualElement r, string[] o, int cur, Action<int> f) { var all = new List<Button>(); for (int i = 0; i < o.Length; i++) { int k = i; var b = Btn(r, o[i], () => { f(k); for (int j = 0; j < all.Count; j++) Toggle(all[j], j == k); Set.Save(); }, 16); b.style.height = 38; Pad(b, 0, 14); b.style.marginLeft = 6; Toggle(b, i == cur); all.Add(b); } }
+            void Num(VisualElement r, float a, float b, float v, Func<float, string> show, Action<float> f) { var l = Text(null, show(v), 16, Accent); l.style.width = 70; l.style.unityTextAlign = TextAnchor.MiddleRight; Slide(r, a, b, v, x => { f(x); l.text = show(x); }); r.Add(l); }
+            string on = L("オン", "On"), off = L("オフ", "Off");
+            Pick(R(L("言語 / Language", "Language / 言語")), new[] { "日本語", "English" }, s.Japanese ? 0 : 1, i => { s.language = i == 0 ? "ja" : "en"; s.Save(); var keep = Spot; root.schedule.Execute(() => { var scr = Screen_; Build(false); Spot = keep; SpotText(); Open(scr); }); });
+            Pick(R(L("画質", "Quality"), L("変更すると読み込み直します", "Changing it reloads the demo")), new[] { L("低", "Low"), L("中", "Medium"), L("高", "High"), L("最高", "Ultra") }, (int)boot.Context.quality.level, i => { if (i == (int)boot.Context.quality.level) return; s.quality = i; s.Save(); boot.Restart(); });
+            Pick(R(L("表示", "Display")), new[] { L("全画面", "Full screen"), L("ウィンドウ", "Window") }, s.fullscreen ? 0 : 1, i => { s.fullscreen = i == 0; if (!s.fullscreen && s.width == 0) { s.width = 1600; s.height = 900; } else if (s.fullscreen) s.width = s.height = 0; s.ApplyDisplay(); });
+            int[] ws = { 0, 1280, 1600, 1920, 2560 }; int wi = Mathf.Max(0, Array.IndexOf(ws, s.width)); Pick(R(L("解像度", "Resolution")), new[] { L("自動", "Auto"), "720p", "900p", "1080p", "1440p" }, wi, i => { s.width = ws[i]; s.height = ws[i] * 9 / 16; s.ApplyDisplay(); });
+            Pick(R(L("フレームレート", "Frame rate")), new[] { "VSync", L("無制限", "Unlimited"), "30", "60", "120" }, s.vsync ? 0 : s.fps + 1, i => { s.vsync = i == 0; s.fps = Mathf.Max(0, i - 1); s.ApplyDisplay(); });
+            Num(R(L("音量", "Volume")), 0, 1, s.volume, v => $"{v * 100:F0}%", v => { s.volume = v; boot.Audio.Volume = v; }); Num(R(L("視点の感度", "Look sensitivity")), .2f, 3, s.sensitivity, v => $"{v:F1}", v => s.sensitivity = v);
+            Pick(R(L("上下の視点操作を反転", "Invert vertical look")), new[] { off, on }, s.invertY ? 1 : 0, i => s.invertY = i == 1); Pick(R(L("章タイトルを表示", "Chapter titles")), new[] { off, on }, s.captions ? 1 : 0, i => s.captions = i == 1); Pick(R(L("強い光の点滅を抑える", "Reduce flashes")), new[] { off, on }, s.reduceFlashes ? 1 : 0, i => s.reduceFlashes = i == 1);
+            Pick(R(L("文字とボタンの大きさ", "Interface size")), new[] { L("小", "Small"), L("標準", "Normal"), L("大", "Large") }, s.uiScale < .95f ? 0 : s.uiScale > 1.1f ? 2 : 1, i => { s.uiScale = i == 0 ? .85f : i == 1 ? 1 : 1.2f; panel.referenceResolution = new Vector2Int(Mathf.RoundToInt(1920 / s.uiScale), Mathf.RoundToInt(1080 / s.uiScale)); });
+        }
+        void BuildHelp()
+        {
+            var p = Page(L("操作ガイド", "Controls"), 1240); var cols = Row(p, Justify.SpaceBetween); cols.style.alignItems = Align.FlexStart;
+            void Col(string t, params string[] kv) { var c = Box(cols, Glass); Round(c, 12); Pad(c, 20, 26); c.style.width = 606; Text(c, t, 22, Accent, true).style.marginBottom = 10; for (int i = 0; i < kv.Length; i += 2) { var r = Row(c); r.style.height = 40; var k = Box(r, new Color(1, 1, 1, .09f)); Pad(k, 3, 10); Round(k, 5); k.style.minWidth = 190; k.style.alignItems = Align.Center; Text(k, kv[i], 16, Ink); Text(r, kv[i + 1], 17, Ink).style.marginLeft = 18; } }
+            Col(L("自由探索", "Exploring"), "W A S D", L("前後左右に移動", "move"), "Q / E", L("下降 / 上昇", "down / up"), L("左右ドラッグ", "Mouse drag"), L("見回す", "look around"), L("ホイール", "Wheel"), L("移動速度を変える", "movement speed"), "Shift", L("高速移動", "move fast"), "Space", L("時間を止める / 動かす", "freeze or resume time"), "Home", L("最初の位置に戻る", "back to the start position"), L("ゲームパッド", "Gamepad"), L("左: 移動 右: 視点 LT/RT: 上下", "sticks: move, look  LT/RT: down, up"));
+            Col(L("鑑賞と共通", "Film and general"), "Space", L("再生 / 一時停止", "play / pause"), "← / →", L("5秒戻る / 進む", "5 s back / forward"), "1 - 7", L("章へ移動", "jump to chapter"), "F / L", L("再生速度 / 繰り返し", "speed / loop"), "R", L("自由視点の切り替え", "free camera on / off"), "P", L("写真を保存", "save a photo"), "H", L("画面だけにする", "hide the interface"), "G / T / Tab", L("生成過程 / 技術情報 / 表示切替", "generation / statistics / views"), "Esc", L("メニュー", "menu"));
+        }
+
+        // ---------------------------------------------------------------- actions
+        public void ShowTitle() { Leave(); var c = boot.Clock; boot.Director.cameras.SetFree(false, default); c.SetRegion(61, 72); c.SetSpeed(.6f); c.Seek(62); c.Paused = false; boot.Audio.Ambient(50, 80, .55f); wasPaused = false; SetGeneration(false); Open(UiScreen.Title); }
+        void Leave() { Spot = null; boot.Clock.ClearRegion(); boot.Clock.SetSpeed(1); boot.Audio.EndAmbient(); }
+        public void PlayFilm(double t) { Leave(); fromTitle = false; boot.Director.cameras.SetFree(false, default); boot.Clock.Seek(t); wasPaused = false; Close(); boot.Clock.Paused = false; visible = true; idle = 0; captionFor = -1; Bars(); }
+        public void Explore(ExploreSpot s)
+        {
+            Leave(); fromTitle = false; Spot = s; var c = boot.Clock; c.SetRegion(s.a, s.b); c.SetSpeed(s.speed); c.Seek(s.start); wasPaused = false; Close(); c.Paused = false; visible = true; idle = 0; boot.Audio.Ambient(Chapters.Starts[s.chapter], Chapters.Starts[s.chapter + 1], .8f); ResetView(); SpotText(); Bars();
+        }
+        /// Explore from the current shot; time keeps swinging inside the place this moment belongs to.
+        public void ExploreHere()
+        {
+            double t = boot.Clock.Time; int c = Chapters.At(t); ExploreSpot best = null; double d = 1e9; foreach (var s in ExploreSpot.All) { if (s.chapter != c && !(s.chapter == 1 && t >= 17.3 && t < 20)) continue; double q = t < s.a ? s.a - t : t > s.b ? t - s.b : 0; if (q < d) { d = q; best = s; } }
+            var cam = boot.Director.cameras; var pose = boot.Director.Active.GetCamera(cam.shot, t); Explore(best); t = Math.Clamp(t, best.a, best.b); boot.Clock.Seek(t); if (d < .01) { cam.SetFree(false, default); cam.SetFree(true, pose); }
+        }
+        public void ResetView() { if (!Exploring) return; var cam = boot.Director.cameras; var sc = boot.Director.Scene(Spot.chapter); if (sc == null) return; cam.SetFree(false, default); cam.SetFree(true, sc.GetCamera(Spot.camera, boot.Clock.Time)); cam.speed = sc.FreeSpeed; cam.HoldChapter = Spot.chapter; fovSlider.SetValueWithoutNotify(cam.fov); speedSlider.SetValueWithoutNotify(boot.Clock.Speed); }
+        void SpotText() { if (Exploring) spotName.text = L(Spot.ja, Spot.en); }
+        void ToggleMute() { if (Set.volume > .001f) { muted = Set.volume; Set.volume = 0; } else Set.volume = muted; boot.Audio.Volume = Set.volume; Toast(Set.volume > 0 ? L("音声オン", "Sound on") : L("音声オフ", "Sound off")); } float muted = .8f; public void Mute() => ToggleMute();
+        public void Toast(string s, float sec = 2.4f) { toastText.text = s; toast.style.opacity = 1; toastUntil = Time.unscaledTime + sec; }
+        public void Photo() { if (Interactive) boot.StartCoroutine(PhotoRoutine()); }
+        System.Collections.IEnumerator PhotoRoutine()
+        {
+            root.style.display = DisplayStyle.None; yield return null; yield return new WaitForEndOfFrame(); string msg; Texture2D t = null;
+            try { t = ScreenCapture.CaptureScreenshotAsTexture(); var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "BeyondTheEditor"); Directory.CreateDirectory(dir); var f = Path.Combine(dir, $"BeyondTheEditor_{DateTime.Now:yyyyMMdd_HHmmss_fff}.png"); File.WriteAllBytes(f, t.EncodeToPNG()); msg = L("写真を保存しました: ", "Photo saved: ") + f; } catch (Exception e) { msg = L("写真を保存できませんでした: ", "Photo not saved: ") + e.Message; }
+            if (t) UnityEngine.Object.Destroy(t); root.style.display = DisplayStyle.Flex; Toast(msg, 4);
+        }
+        void Scrub(float x) => boot.Clock.Seek(Mathf.Clamp01(x / Mathf.Max(1, marks.resolvedStyle.width)) * DemoClock.Duration);
+        public void ResetGeneration() { genSlider.value = 1; seedSlider.value = .5f; swimSlider.value = .5f; var d = boot.Context.debug; d.generation = 1; d.paramA = d.paramB = .5f; }
+        public void SetGeneration(bool on) { boot.Context.debug.generationMode = on; gen.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; if (!on) ResetGeneration(); else if (genSlider.value > .999f) { genSlider.value = 0; boot.Context.debug.generation = 0; } }
+        public void SetGenerationStep(float v) { genSlider.value = v; }
+        public bool PointerOver { get { if (dragging || MenuOpen) return true; var m = Mouse.current; if (m == null || root.panel == null) return false; var s = m.position.ReadValue(); var p = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(s.x, Screen.height - s.y)); return root.panel.Pick(p) != null; } }
+        public void UpdateLoading() { if (boot.Director == null) return; string n = boot.Director.LoadingLabel; int i = Array.IndexOf(Chapters.Names, n); loadLabel.text = i >= 0 ? L("生成しています: ", "Generating: ") + Names(i) : ""; fill.style.width = Length.Percent(boot.Director.LoadingProgress * 100); }
+        public void LoadingDone() => loading.style.display = DisplayStyle.None;
+        void Bars() { bool show = visible && !MenuOpen; film.style.display = show && !Exploring ? DisplayStyle.Flex : DisplayStyle.None; explore.style.display = show && Exploring ? DisplayStyle.Flex : DisplayStyle.None; }
+
+        // ---------------------------------------------------------------- per frame
         public void Update()
         {
-            double t = boot.Clock.Time; float o = M.Window(176.2f, 177.4f, 179.2f, 179.9f, t); if (Mathf.Abs(title.style.opacity.value - o) > .002f) title.style.opacity = o;
-            if (!visible) return;
-            head.style.left = Length.Percent((float)(t / DemoClock.Duration * 100));
-            if (Time.unscaledTime < nextText) return; nextText = Time.unscaledTime + .2f;
-            int c = boot.Director.ActiveChapter; if (c < 0) return; var s = boot.Director.Active.Stats; var p = boot.Perf; var d = boot.Context.debug;
-            chapter.text = $"{c + 1}  {Chapters.Names[c]}     {(boot.Director.cameras.Free ? "FREE CAMERA" : "CINEMATIC")}{(boot.Clock.Paused ? "     PAUSED" : "")}{(c == 4 ? "     physics: baked PhysX track (reversible)" : "")}";
-            timeLabel.text = $"{(int)t / 60:0}:{t % 60:00.0} / 3:00   x{boot.Clock.Speed:0.##}   bar {(int)(t / 2.5) + 1}/72{(boot.Clock.Loop ? "   LOOP" : "")}";
-            stat.text = $"{p.Fps,6:F1} fps   frame {p.FrameMs,6:F2} ms\nCPU  {p.Cpu}\nGPU  {p.Gpu}\nparticles {s.particles,10:N0}\ninstances {s.instances,10:N0}\nscene tris {s.triangles,9:N0}\ndraws {p.Draws}   tris {p.Tris}\nmemory {p.MemoryMb:F0} MB   GC/frame {p.GcBytes} B\nquality {boot.Context.quality.level}   {Screen.width}x{Screen.height}\naudio drift {boot.Audio.LastDrift * 1000,5:F1} ms\nview {ViewNames[Mathf.Clamp(d.view, 0, ViewNames.Length - 1)]}";
-            if (d.generationMode) genLabel.text = Steps(c, d.generation);
+            var clock = boot.Clock; double t = clock.Time; float now = Time.unscaledTime; if (toastUntil > 0 && now > toastUntil) { toast.style.opacity = 0; toastUntil = 0; }
+            bool film_ = !Exploring && !MenuOpen && !boot.Director.cameras.Free; float o = film_ ? M.Window(176.2f, 177.4f, 179.2f, 179.9f, t) : 0; if (Mathf.Abs(end.style.opacity.value - o) > .002f) end.style.opacity = o;
+            int ch = Chapters.At(t); float local = (float)(t - Chapters.Starts[ch]); float co = Interactive && film_ && Set.captions && ch < 6 ? M.Window(1.0f, 1.9f, 4.2f, 5.4f, local) : 0; if (captionFor != ch) { captionFor = ch; capTitle.text = Names(ch); capSub.text = $"0{ch + 1}  {(Ja ? Chapters.Names[ch].ToUpperInvariant() : "")}"; } if (Mathf.Abs(caption.style.opacity.value - co) > .002f) caption.style.opacity = co;
+            // the bars fade away while nobody touches the mouse
+            var mouse = Mouse.current; if (mouse != null) { var p = mouse.position.ReadValue(); if ((p - lastMouse).sqrMagnitude > 4) idle = 0; lastMouse = p; } if (MenuOpen || clock.Paused && !Exploring || (Interactive && visible && PointerOver)) idle = 0; idle += Mathf.Min(Time.unscaledDeltaTime, .1f); float a = Interactive && idle > 3.2f ? 0 : 1; if (film.style.opacity.value != a) { film.style.opacity = explore.style.opacity = a; } if (Interactive && !DemoInput.Looking) UnityEngine.Cursor.visible = MenuOpen || (visible && a > 0);
+            if (film.style.display == DisplayStyle.Flex) head.style.left = Length.Percent((float)(t / DemoClock.Duration * 100));
+            if (now < nextText) return; nextText = now + .2f; int c = boot.Director.ActiveChapter; if (c < 0) return; var cam = boot.Director.cameras;
+            if (Exploring) { freezeIcon.Kind = clock.Paused ? "play" : "pause"; spotSlider.SetValueWithoutNotify(Mathf.InverseLerp(Spot.a, Spot.b, (float)t)); exploreTime.text = clock.Paused ? L("時間停止", "frozen") : L("時間が流れる", "running"); freeLabel.text = L("移動速度 ", "Speed ") + $"{cam.speed:0.#} m/s"; }
+            else { playIcon.Kind = clock.Paused ? "play" : "pause"; chapterLabel.text = $"{c + 1}  {Names(c)}"; timeLabel.text = $"{(int)t / 60}:{t % 60:00} / 3:00" + (cam.Free ? L("   自由視点", "   free camera") : "") + (c == 4 && tech ? "   baked PhysX, reversible" : ""); speedBtn.text = $"{clock.Speed:0.##}x"; Toggle(loopBtn, clock.Loop); }
+            soundIcon.Kind = Set.volume > .001f ? "sound" : "mute"; var d = boot.Context.debug; if (d.generationMode) genLabel.text = Steps(c, d.generation); if (!tech) return;
+            var s = boot.Director.Active.Stats; var q = boot.Perf; stat.text = $"{q.Fps,6:F1} fps   frame {q.FrameMs,6:F2} ms\nCPU  {q.Cpu}\nGPU  {q.Gpu}\nparticles {s.particles,10:N0}\ninstances {s.instances,10:N0}\nscene tris {s.triangles,9:N0}\ndraws {q.Draws}   tris {q.Tris}\nmemory {q.MemoryMb:F0} MB   GC/frame {q.GcBytes} B\nquality {boot.Context.quality.level}   {Screen.width}x{Screen.height}\ntime {t:F2} s   bar {(int)(t / 2.5) + 1}/72   x{clock.Speed:0.##}\naudio drift {boot.Audio.LastDrift * 1000,5:F1} ms\nview {ViewNames[Mathf.Clamp(d.view, 0, ViewNames.Length - 1)]}";
         }
         public static readonly string[] ViewNames = { "final", "normals", "uv", "part / LOD", "depth", "wireframe", "bounds" };
         static readonly string[][] GenSteps = { new[] { "seed points", "galaxy density", "spiral arms", "emission" }, new[] { "base noise", "ridges and erosion", "height and slope", "vegetation" }, new[] { "cross-section curves", "rings", "triangles", "fins", "material", "swimming", "surface particles" }, new[] { "road graph", "blocks", "building massing", "windows and traffic", "lighting" }, new[] { "source solid", "Voronoi cells", "fragments and colliders", "rigid-body solve" }, new[] { "hull section", "ship mesh", "SDF evaluation", "ray-marched result" }, new[] { "motif samples", "targets", "convergence" } };
-        public static string Steps(int c, float g) { var s = GenSteps[c]; int k = Mathf.Min(s.Length - 1, (int)(g * s.Length)); return $"{Chapters.Names[c]}: step {k + 1}/{s.Length} - {s[k]}"; }
+        static readonly string[][] GenJa = { new[] { "シード点", "銀河の密度", "渦腕", "発光" }, new[] { "ベースノイズ", "尾根と侵食", "標高と傾斜", "植生" }, new[] { "断面曲線", "リング", "三角形", "ひれ", "素材", "泳ぎ", "表面の粒子" }, new[] { "道路グラフ", "街区", "建物の外形", "窓と車両", "照明" }, new[] { "母形状", "ボロノイ分割", "破片と当たり判定", "剛体演算" }, new[] { "船体の断面", "艦船メッシュ", "SDFの評価", "レイマーチ表示" }, new[] { "記憶の点群", "移動先", "収束" } };
+        public static string Steps(int c, float g) { var s = Ja ? GenJa[c] : GenSteps[c]; int k = Mathf.Min(s.Length - 1, (int)(g * s.Length)); return $"{Names(c)}  {k + 1}/{s.Length}: {s[k]}"; }
         public static int StepCount(int c) => GenSteps[c].Length;
         public void Dispose() { UnityEngine.Object.Destroy(go); UnityEngine.Object.Destroy(panel); }
-    }
-
-    public static class DemoInput
-    {
-        static bool looking;
-        public static void ToggleFree(Bootstrap b) { var d = b.Director; d.cameras.SetFree(!d.cameras.Free, d.cameras.Current); d.cameras.speed = d.Active.FreeSpeed; }
-        public static void Update(Bootstrap b)
-        {
-            var k = Keyboard.current; var m = Mouse.current; var h = b.Hud; var c = b.Clock; if (k == null) return;
-            if (k.escapeKey.wasPressedThisFrame) h.Menu(!h.MenuOpen); if (h.MenuOpen) return;
-            if (k.spaceKey.wasPressedThisFrame) c.Paused = !c.Paused; if (k.fKey.wasPressedThisFrame) c.CycleSpeed(); if (k.hKey.wasPressedThisFrame) h.Visible = !h.Visible; if (k.lKey.wasPressedThisFrame) c.Loop = !c.Loop;
-            if (k.leftArrowKey.wasPressedThisFrame) c.Step(-5); if (k.rightArrowKey.wasPressedThisFrame) c.Step(5); if (k.rKey.wasPressedThisFrame) ToggleFree(b); if (k.gKey.wasPressedThisFrame) h.SetGeneration(!b.Context.debug.generationMode);
-            if (k.tabKey.wasPressedThisFrame) { h.Visible = true; b.Context.debug.view = (b.Context.debug.view + 1) % DemoHud.ViewNames.Length; }
-            for (int i = 0; i < 7; i++) if (k[Key.Digit1 + i].wasPressedThisFrame) c.Seek(Chapters.Starts[i]);
-            var cam = b.Director.cameras; if (!cam.Free || m == null) { looking = false; return; }
-            if (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame) looking = !h.PointerOver; if (!m.leftButton.isPressed && !m.rightButton.isPressed) looking = false;
-            if (looking) cam.Look(m.delta.ReadValue()); float A(Key p, Key n) => (k[p].isPressed ? 1 : 0) - (k[n].isPressed ? 1 : 0);
-            cam.Move(new Vector3(A(Key.D, Key.A), A(Key.E, Key.Q), A(Key.W, Key.S)), k.leftShiftKey.isPressed, Mathf.Min(Time.unscaledDeltaTime, .1f), b.Director.Active.FreeRange);
-        }
     }
 }

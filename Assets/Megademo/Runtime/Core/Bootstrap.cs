@@ -18,6 +18,10 @@ namespace Megademo
         public AudioDirector Audio { get; private set; }
         public DemoHud Hud { get; private set; }
         public PerfMonitor Perf { get; private set; }
+        public AppSettings Settings { get; private set; } = new AppSettings();
+        /// Started by a person (no --demo-* options): title screen, saved settings. Automated runs stay deterministic.
+        public bool IsApp { get; private set; }
+        static bool resumeSettings;
         public CommandLine Args { get; private set; }
         public bool ManualTime { get; set; }
         public static string Commit = "unknown";
@@ -39,7 +43,7 @@ namespace Megademo
 
         IEnumerator Main()
         {
-            Quality.TryParse(Args.quality, out var level);
+            IsApp = !Args.any; if (IsApp) { Settings = AppSettings.Load(); Settings.ApplyDisplay(); } Quality.TryParse(Args.quality, out var level); if (IsApp) level = (QualityLevel)Settings.quality;
             var cg = new GameObject("Camera"); cg.transform.SetParent(transform, false); cg.tag = "MainCamera";
             var cam = cg.AddComponent<Camera>(); cam.allowHDR = true; cg.AddComponent<AudioListener>();
             var hd = cg.AddComponent<HDAdditionalCameraData>(); hd.antialiasing = HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing; hd.TAAQuality = HDAdditionalCameraData.TAAQualityLevel.High; hd.taaSharpenStrength = 0.35f;
@@ -61,7 +65,9 @@ namespace Megademo
             Clock.Loop = !Args.noLoop; Director.cameras.shot = Args.camera;
             if (!double.IsNaN(Args.time)) Clock.Seek(Args.time); else if (Args.scene != null) Clock.Seek(Chapters.Starts[Chapters.Parse(Args.scene)]); else Clock.Seek(0);
             Clock.Paused = Args.paused; Hud.Visible = Args.hud;
-            Hud.LoadingDone(); Running = true;
+            Audio.Volume = IsApp ? Settings.volume : 1; Hud.LoadingDone(); Running = true;
+            if (IsApp) { Hud.Interactive = true; Hud.ShowTitle(); if (resumeSettings) { resumeSettings = false; Hud.Open(UiScreen.Settings); } yield break; }
+            if (Args.uiPlan != null) { var u = new UiShots(this); yield return u.Run(Args.uiPlan); Status("ui", errorCount == 0 && u.Passed); Quit(errorCount == 0 && u.Passed ? 0 : 8); yield break; }
 
             if (Args.capturePlan != null || Args.capture != null)
             {
@@ -84,7 +90,7 @@ namespace Megademo
         {
             if (!Running) { Hud?.UpdateLoading(); return; }
             if (!ManualTime) { DemoInput.Update(this); Clock.Tick(Time.unscaledDeltaTime > 0.25f ? 0.25 : Time.unscaledDeltaTime); Audio.Sync(Clock); }
-            Perf.Tick(); Director.Frame(); Hud.Update();
+            Context.flashScale = Settings.reduceFlashes ? .25f : 1; Perf.Tick(); Director.Frame(); Hud.Update();
         }
         [Serializable] class StatusFile { public string mode; public bool ok; public int errors; public string commit, unity; public double time; }
         void Status(string mode, bool ok)
@@ -92,6 +98,8 @@ namespace Megademo
             Directory.CreateDirectory("Reports");
             File.WriteAllText("Reports/player-status.json", JsonUtility.ToJson(new StatusFile { mode = mode, ok = ok, errors = errorCount, commit = Commit, unity = Application.unityVersion, time = Clock.Time }, true));
         }
+        /// Reload with the saved settings (used when the quality level changes).
+        public void Restart() { resumeSettings = true; Running = false; UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); }
         public static void Quit(int code)
         {
 #if UNITY_EDITOR

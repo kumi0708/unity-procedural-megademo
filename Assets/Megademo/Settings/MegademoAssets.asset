@@ -13,10 +13,32 @@ MonoBehaviour:
   m_Name: MegademoAssets
   m_EditorClassIdentifier: Megademo.Runtime::Megademo.MegademoAssets
   shaders:
+  - {fileID: 4800000, guid: bc7f40d1149480e4480369b6cc04e668, type: 3}
+  - {fileID: 4800000, guid: c1b490bd87d4a32479569b7872c3e3fe, type: 3}
+  - {fileID: 4800000, guid: f561279299f8a1343a0634540348a44c, type: 3}
+  - {fileID: 4800000, guid: d73793d69c4d28f43935ef277a4073d0, type: 3}
+  - {fileID: 4800000, guid: 276d1e173f294c340a75a834b05a8be1, type: 3}
   - {fileID: 4800000, guid: eabea8dd02143a94e9ad7a44440eef82, type: 3}
+  - {fileID: 4800000, guid: 49f72bbc72b3fb240ba1773c72b3034e, type: 3}
+  - {fileID: 4800000, guid: 821f982d1dd68374189e2cff89eb1432, type: 3}
+  - {fileID: 4800000, guid: 0d52a4eaec4e48e4b92e80ae3079ceb0, type: 3}
+  - {fileID: 4800000, guid: a4cb2b62a1baf114eb873024d42db9bd, type: 3}
   - {fileID: 4800000, guid: 1e23f1b9642633544a4148a73262a6b1, type: 3}
+  - {fileID: 4800000, guid: 5db8132c6efff8c40ada3068d7ad5975, type: 3}
+  - {fileID: 4800000, guid: 8f3c3800e67930d46847b05504a406fc, type: 3}
+  - {fileID: 4800000, guid: 931772e0a21b7354cab6a9ee0b5000dd, type: 3}
+  - {fileID: 4800000, guid: fb6c2f06d7fe6ed43aa42128ff1ad4eb, type: 3}
   - {fileID: 4800000, guid: b8f1238c492ae9b458a404735816b685, type: 3}
+  - {fileID: 4800000, guid: 5169a31f093648745a6d9436826b9f3a, type: 3}
+  - {fileID: 4800000, guid: 61d6e75d8d9ceda45b03cf62a48a8b6a, type: 3}
+  - {fileID: 4800000, guid: 7642c2c4f90160c4fbccaaec430ae69e, type: 3}
   - {fileID: 4800000, guid: c49d0e3b871cd754c82ca581d989a18b, type: 3}
+  - {fileID: 4800000, guid: 2d3bfe6e852425541a34e2522565e01d, type: 3}
+  - {fileID: 4800000, guid: 4def8e979010f164580d8568e699e7d1, type: 3}
+  - {fileID: 4800000, guid: d1a6577f6e45ac44ea9fe7a832390129, type: 3}
+  - {fileID: 4800000, guid: f7651aa2de07f584084cdfcc64e285b7, type: 3}
+  - {fileID: 4800000, guid: c74ff895ccb8b6740a76629d7a79423c, type: 3}
+  - {fileID: 4800000, guid: 6aca5517ae4d3f848905a33e78aa2307, type: 3}
   - {fileID: 4800000, guid: 4f5d524673fbe5b4e83142f92fcf4154, type: 3}
   - {fileID: 4800000, guid: db42b256a5e732e4490f3729b75886a6, type: 3}
   computes:

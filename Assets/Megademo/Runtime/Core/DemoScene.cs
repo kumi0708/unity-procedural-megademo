@@ -58,6 +58,7 @@ namespace Megademo
         SceneStats Stats { get; }
         float FreeSpeed { get; }   // metres per second
         float FreeRange { get; }   // free camera stays within this distance of the origin
+        Vector3 ClampFree(Vector3 p); // keeps the free camera out of the ground
     }
 
     public sealed class SceneContext
@@ -73,6 +74,7 @@ namespace Megademo
         public DebugOptions debug = new DebugOptions();
         public double evaluatedTime;
         public double previousTime;
+        public float flashScale = 1; // accessibility: < 1 softens white transitions
     }
 
     public sealed class DebugOptions
@@ -96,6 +98,7 @@ namespace Megademo
         public SceneStats Stats => stats;
         public virtual float FreeSpeed => 8;
         public virtual float FreeRange => 200;
+        public virtual Vector3 ClampFree(Vector3 p) => p;
         public bool Active { get; private set; }
 
         public IEnumerator Initialize(SceneContext c)

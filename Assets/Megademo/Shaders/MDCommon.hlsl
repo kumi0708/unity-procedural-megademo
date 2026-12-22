@@ -13,6 +13,7 @@ uint mdPcg(uint v){ uint s=v*747796405u+2891336453u; uint w=((s>>((s>>28u)+4u))^
 float mdH1(uint v){ return (mdPcg(v)>>8)/16777215.0; }
 float3 mdH3(uint v){ return float3(mdH1(v*3u+1u),mdH1(v*3u+2u),mdH1(v*3u+3u)); }
 float4 mdH4(uint v){ return float4(mdH1(v*4u+1u),mdH1(v*4u+2u),mdH1(v*4u+3u),mdH1(v*4u+4u)); }
+float hash11(float p){ p=frac(p*.1031); p*=p+33.33; p*=p+p; return frac(p); }
 float hash12(float2 p){ float3 q=frac(float3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return frac((q.x+q.y)*q.z); }
 float2 hash22(float2 p){ float3 q=frac(float3(p.xyx)*float3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); return frac((q.xx+q.yz)*q.zy); }
 float hash13(float3 p){ p=frac(p*.1031); p+=dot(p,p.zyx+31.32); return frac((p.x+p.y)*p.z); }

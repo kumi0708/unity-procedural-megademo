@@ -32,7 +32,7 @@ namespace Megademo
         public const float Surface = 26f;
         public static readonly Vector3 Sun = new Vector3(.16f, 1f, .34f).normalized;
         static readonly string[] cams = { "cinematic", "front", "side", "back", "underside", "close", "far", "eye", "flipper", "free1", "free2", "free3" };
-        public override IReadOnlyList<string> CameraNames => cams;
+        public override IReadOnlyList<string> CameraNames => cams; public override Vector3 ClampFree(Vector3 p) { p.y = Mathf.Clamp(p.y, -45, Surface - .6f); return p; } public override float FreeRange => 90;
 
         Mesh[] whaleLods; Mesh fishMesh; Material whale, whaleGen, dots, snow, fish; UnderwaterFx water; IndirectBatch shoal; GraphicsBuffer fishBuf, dotBuf; ComputeShader fishCs;
         public GeometryData WhaleData { get; private set; } public SurfaceSample[] DotSamples { get; private set; } public GraphicsBuffer FishBuffer => fishBuf;

@@ -29,7 +29,7 @@ namespace Megademo
             shadow = profile.Add<HDShadowSettings>(true); shadow.cascadeShadowSplitCount.value = q.level >= QualityLevel.High ? 4 : 2;
             shadow.cascadeShadowSplit0.value = 0.07f; shadow.cascadeShadowSplit1.value = 0.2f; shadow.cascadeShadowSplit2.value = 0.45f;
             ao = profile.Add<ScreenSpaceAmbientOcclusion>(false); ao.intensity.overrideState = true; ao.radius.Override(1.5f); ao.quality.Override((int)(q.level >= QualityLevel.Ultra ? ScalableSettingLevelParameter.Level.High : ScalableSettingLevelParameter.Level.Medium));
-            ssr = profile.Add<ScreenSpaceReflection>(false); ssr.enabled.overrideState = true; ssr.quality.Override((int)(q.level >= QualityLevel.High ? ScalableSettingLevelParameter.Level.Medium : ScalableSettingLevelParameter.Level.Low));
+            ssr = profile.Add<ScreenSpaceReflection>(true); ssr.enabled.overrideState = true; ssr.minSmoothness = .55f; ssr.smoothnessFadeStart = .72f; ssr.reflectSky.value = true; ssr.usedAlgorithm.value = q.level >= QualityLevel.High ? ScreenSpaceReflectionAlgorithm.PBRAccumulation : ScreenSpaceReflectionAlgorithm.Approximation; ssr.depthBufferThickness.value = .02f; ssr.enabledTransparent.value = false; ssr.quality.Override((int)(q.level >= QualityLevel.High ? ScalableSettingLevelParameter.Level.Medium : ScalableSettingLevelParameter.Level.Low));
             dof = profile.Add<DepthOfField>(false); dof.focusMode.overrideState = true; dof.focusMode.value = DepthOfFieldMode.Off; dof.quality.Override((int)ScalableSettingLevelParameter.Level.Low);
             mb = profile.Add<MotionBlur>(false); mb.intensity.overrideState = true; mb.intensity.value = 0; mb.quality.Override((int)ScalableSettingLevelParameter.Level.Low);
             ca = profile.Add<ChromaticAberration>(false); ca.intensity.overrideState = true; ca.quality.Override((int)ScalableSettingLevelParameter.Level.Low);
@@ -52,7 +52,7 @@ namespace Megademo
             sun.enabled = l.sunLux > 0;
             sun.intensity = l.sunLux; sun.color = l.sunColor; sun.transform.rotation = Quaternion.LookRotation(-l.sunDir.normalized, Mathf.Abs(l.sunDir.normalized.y) > 0.99f ? Vector3.forward : Vector3.up);
             var want = l.sunShadows ? LightShadows.Soft : LightShadows.None; if (sun.shadows != want) sun.shadows = want;
-            if (cookie != l.sunCookie || cookieSize != l.sunCookieSize) { cookie = l.sunCookie; cookieSize = l.sunCookieSize; sunData.SetCookie(cookie, Vector2.one * cookieSize); }
+            if (cookie != l.sunCookie || cookieSize != l.sunCookieSize) { cookie = l.sunCookie; cookieSize = l.sunCookieSize; if (cookie) sunData.SetCookie(cookie, Vector2.one * cookieSize); else sun.cookie = null; } // HDRP 17.6 SetCookie(null, size) throws
             Set(shadow.maxShadowDistance, l.shadowDistance);
             Set(fog.enabled, l.fog); Set(fog.meanFreePath, Mathf.Max(1, l.fogDistance)); Set(fog.baseHeight, l.fogBase); Set(fog.maximumHeight, l.fogTop); Set(fog.maxFogDistance, l.fogMax);
             Set(fog.colorMode, FogColorMode.ConstantColor); Set(fog.color, l.fogColor); Set(fog.enableVolumetricFog, l.volumetric); Set(fog.anisotropy, l.fogAnisotropy); Set(fog.albedo, Color.white); Set(fog.depthExtent, 128f);

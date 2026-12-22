@@ -55,7 +55,7 @@ namespace Megademo
         /// Back buffer including the HUD; Player only.
         IEnumerator Screenshot(string dir, Shot s)
         {
-            var cam = boot.Context.camera; cam.targetTexture = null; boot.Hud.Visible = true; if (s.gen >= 0) boot.Hud.SetGeneration(true); if (s.camera == "menu") boot.Hud.Menu(true);
+            var cam = boot.Context.camera; cam.targetTexture = null; boot.Hud.Visible = true; boot.Hud.Tech = s.camera != "menu"; if (s.gen >= 0) boot.Hud.SetGeneration(true); if (s.camera == "menu") boot.Hud.Menu(true);
             for (int i = 0; i < 25; i++) yield return null;
             yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(dir, s.name + "_hud.png"), t.EncodeToPNG()); UnityEngine.Object.Destroy(t);
             boot.Hud.Menu(false); boot.Hud.SetGeneration(false); boot.Hud.Visible = false; cam.targetTexture = rt;
