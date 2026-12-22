@@ -65,7 +65,7 @@ namespace Megademo.Editor
             var im = (AudioImporter)AssetImporter.GetAtPath(wav); var st = im.defaultSampleSettings;
             if (st.loadType != AudioClipLoadType.CompressedInMemory || st.preloadAudioData == false) { st.loadType = AudioClipLoadType.CompressedInMemory; st.compressionFormat = AudioCompressionFormat.Vorbis; st.quality = .9f; st.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate; st.preloadAudioData = true; im.forceToMono = false; im.loadInBackground = false; im.defaultSampleSettings = st; im.SaveAndReimport(); }
         }
-        static void WriteCommit()
+        internal static void WriteCommit()
         {
             Directory.CreateDirectory("Assets/StreamingAssets");
             string c = "uncommitted";

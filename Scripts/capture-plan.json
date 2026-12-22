@@ -278,6 +278,26 @@
    "name": "Whale_phase3",
    "time": 65.48,
    "camera": "side"
+  },
+  {
+   "name": "Genesis_forest",
+   "time": 36,
+   "camera": "forest"
+  },
+  {
+   "name": "Collapse_119",
+   "time": 119,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Collapse_123",
+   "time": 123,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Collapse_132",
+   "time": 132,
+   "camera": "cinematic"
   }
  ]
 }

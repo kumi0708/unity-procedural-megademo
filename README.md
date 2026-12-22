@@ -4,7 +4,7 @@
 
 Unity 6 / HDRP で作った、3 分間のリアルタイム・メガデモです。モデル、テクスチャ、アニメーション、音楽の素材ファイルは 1 つも使っていません。形状・質感・動き・音のすべてを C# と HLSL から計算しています。
 
-![ザトウクジラ](Docs/Images/life.png)
+![ザトウクジラ](Docs/Images/life.jpg)
 
 Windows アプリとして起動でき、映像の鑑賞だけでなく、各シーンの中を自由視点で飛び回れます。
 
@@ -14,7 +14,7 @@ Windows アプリとして起動でき、映像の鑑賞だけでなく、各シ
 
 | メニュー | 内容 |
 |---|---|
-| 映像を見る | 7 章・180 秒を通して鑑賞 |
+| はじめから鑑賞する | 7 章・180 秒を通して鑑賞 |
 | 自由に探索する | 11 の場所を自由視点で移動。時間を止めたり戻したりもできる |
 | 章を選ぶ | 好きな章から再生 |
 | 設定 | 画質、解像度、音量、言語、視点感度、点滅の軽減 |
@@ -35,9 +35,9 @@ Windows アプリとして起動でき、映像の鑑賞だけでなく、各シ
 
 | | |
 |---|---|
-| ![Origin](Docs/Images/origin.png) | ![Genesis](Docs/Images/genesis.png) |
-| ![Civilization](Docs/Images/civilization.png) | ![Collapse](Docs/Images/collapse.png) |
-| ![Beyond](Docs/Images/beyond.png) | ![Return](Docs/Images/return.png) |
+| ![Origin](Docs/Images/origin.jpg) | ![Genesis](Docs/Images/genesis.jpg) |
+| ![Civilization](Docs/Images/civilization.jpg) | ![Collapse](Docs/Images/collapse.jpg) |
+| ![Beyond](Docs/Images/beyond.jpg) | ![Return](Docs/Images/return.jpg) |
 
 画像はすべてビルド済みアプリの画面です。
 
@@ -45,7 +45,7 @@ Windows アプリとして起動でき、映像の鑑賞だけでなく、各シ
 
 映像中に `G` を押すと生成過程、`T` を押すと技術情報が出ます。クジラなら、断面曲線 → リング → 三角形 → ひれ → 素材 → 泳ぎ → 粒子の順に組み上がります。
 
-![クジラのワイヤーフレーム](Docs/Images/life-wireframe.png)
+![クジラのワイヤーフレーム](Docs/Images/life-wireframe.jpg)
 
 ## ビルド
 

@@ -4,7 +4,7 @@
 
 A three-minute real-time megademo made with Unity 6 and HDRP. It contains no model, texture, animation or music files: every shape, surface, movement and sound is computed from C# and HLSL.
 
-![Humpback whale](Docs/Images/life.png)
+![Humpback whale](Docs/Images/life.jpg)
 
 It runs as a Windows application. You can watch the film, or fly freely through each scene.
 
@@ -35,9 +35,9 @@ While exploring, use `W A S D` to move, `Q` `E` to go down and up, drag to look,
 
 | | |
 |---|---|
-| ![Origin](Docs/Images/origin.png) | ![Genesis](Docs/Images/genesis.png) |
-| ![Civilization](Docs/Images/civilization.png) | ![Collapse](Docs/Images/collapse.png) |
-| ![Beyond](Docs/Images/beyond.png) | ![Return](Docs/Images/return.png) |
+| ![Origin](Docs/Images/origin.jpg) | ![Genesis](Docs/Images/genesis.jpg) |
+| ![Civilization](Docs/Images/civilization.jpg) | ![Collapse](Docs/Images/collapse.jpg) |
+| ![Beyond](Docs/Images/beyond.jpg) | ![Return](Docs/Images/return.jpg) |
 
 All pictures are frames of the built application.
 

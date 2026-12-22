@@ -1,0 +1,9 @@
+# Documentation pictures: scaled copies of real Player captures (capture-plan.json, capture-generation.json, capture-steps.json, ui.ps1).
+$root=Split-Path -Parent $PSScriptRoot; $out=Join-Path $root 'Docs/Images'; Add-Type -AssemblyName System.Drawing
+$map=[ordered]@{ origin='plan/Origin_017'; genesis='plan/Genesis_036'; life='plan/Life_064'; civilization='plan/Civilization_095'; collapse='plan/Collapse_123'; beyond='plan/Beyond_165'; return='plan/Return_174'; title='ui/00_title'; places='ui/05_places'; explore='ui/14_place_City_in_the_rain'
+ 'life-section'='gen-player/Life_g1'; 'life-wireframe'='gen-player/Life_g4'; 'life-normals'='gen-player/Life_normals'; 'life-swim'='plan/Whale_side'; 'life-particles'='gen-player/Life_g7'
+ 'terrain-1'='gen-player/Genesis_g1'; 'terrain-2'='gen-player/Genesis_g2'; 'terrain-3'='gen-player/Genesis_g3'; 'terrain-4'='gen-player/Genesis_g4'
+ 'city-1-roads'='gen2/Civ_g1'; 'city-2-blocks'='gen2/Civ_g2'; 'city-3-massing'='gen2/Civ_g3'; 'city-wireframe'='gen2/zCiv_wire'; 'collapse-cells'='gen2/Collapse_g2'; 'collapse-fragments'='gen2/Collapse_g3'; 'beyond-sections'='gen2/Beyond_g1'; 'beyond-steps'='gen2/Beyond_g3'; 'forest-floor'='plan/Genesis_forest' }
+$enc=[Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'; $ep=New-Object Drawing.Imaging.EncoderParameters 1; $ep.Param[0]=New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality),([long]88)
+foreach($k in $map.Keys){ $p=Join-Path $root "Reports/Captures/$($map[$k]).png"; if(-not(Test-Path $p)){ Write-Host "missing $p"; continue }; $im=[Drawing.Image]::FromFile($p); $b=New-Object Drawing.Bitmap 1280,720; $g=[Drawing.Graphics]::FromImage($b); $g.InterpolationMode='HighQualityBicubic'; $g.DrawImage($im,0,0,1280,720); $b.Save((Join-Path $out "$k.jpg"),$enc,$ep); $g.Dispose(); $b.Dispose(); $im.Dispose() }
+"$(@(Get-ChildItem $out -Filter *.jpg).Count) pictures -> $out"

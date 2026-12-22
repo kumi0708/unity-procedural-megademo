@@ -8,6 +8,7 @@ void MDVertex(inout MDVert v,float t)
     q.y*=lerp(.85,1.2,frac(seed*7.3)); float w=sin(q.x*5-t*(12+5*seed)+d.f.w); q.z+=w*.085*(.55-q.x); n.x+=.3*cos(q.x*5-t*(12+5*seed)+d.f.w)*n.z*.4;
     float cb=cos(bank), sb=sin(bank); q.yz=float2(q.y*cb-q.z*sb,q.y*sb+q.z*cb); n.yz=float2(n.y*cb-n.z*sb,n.y*sb+n.z*cb); q*=d.p.w;
     float3 P=(t==_DT)?d.p.xyz:d.q.xyz;
+    q*=smoothstep(2.2,5,distance(P,_WorldSpaceCameraPos)); // the shoal keeps clear of the viewer
     v.uv0=float4(v.positionOS,seed); v.uv1=float4(d.q.w<0?2:1,0,0,0);
     v.positionOS=P+f*q.x+u*q.y+r*q.z; v.normalOS=normalize(f*n.x+u*n.y+r*n.z); v.tangentOS=float4(f,1);
 }

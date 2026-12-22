@@ -1,0 +1,146 @@
+{
+ "width": 1280,
+ "height": 720,
+ "settle": 30,
+ "output": "Reports/Captures/gen2",
+ "shots": [
+  {
+   "name": "Civ_g1",
+   "time": 95,
+   "camera": "aerial",
+   "gen": 0.16
+  },
+  {
+   "name": "Civ_g2",
+   "time": 95,
+   "camera": "aerial",
+   "gen": 0.36
+  },
+  {
+   "name": "Civ_g3",
+   "time": 95,
+   "camera": "aerial",
+   "gen": 0.56
+  },
+  {
+   "name": "Civ_g4",
+   "time": 95,
+   "camera": "aerial",
+   "gen": 0.76
+  },
+  {
+   "name": "Civ_g5",
+   "time": 95,
+   "camera": "aerial",
+   "gen": 0.96
+  },
+  {
+   "name": "Collapse_g1",
+   "time": 118,
+   "camera": "free1",
+   "gen": 0.175
+  },
+  {
+   "name": "Beyond_g1",
+   "time": 146,
+   "camera": "cinematic",
+   "gen": 0.15
+  },
+  {
+   "name": "Origin_g1",
+   "time": 10,
+   "camera": "cinematic",
+   "gen": 0.15
+  },
+  {
+   "name": "Collapse_g2",
+   "time": 118,
+   "camera": "free1",
+   "gen": 0.425
+  },
+  {
+   "name": "Beyond_g2",
+   "time": 146,
+   "camera": "cinematic",
+   "gen": 0.4
+  },
+  {
+   "name": "Origin_g2",
+   "time": 10,
+   "camera": "cinematic",
+   "gen": 0.4
+  },
+  {
+   "name": "Collapse_g3",
+   "time": 118,
+   "camera": "free1",
+   "gen": 0.675
+  },
+  {
+   "name": "Beyond_g3",
+   "time": 146,
+   "camera": "cinematic",
+   "gen": 0.65
+  },
+  {
+   "name": "Origin_g3",
+   "time": 10,
+   "camera": "cinematic",
+   "gen": 0.65
+  },
+  {
+   "name": "Collapse_g4",
+   "time": 118,
+   "camera": "free1",
+   "gen": 0.925
+  },
+  {
+   "name": "Beyond_g4",
+   "time": 146,
+   "camera": "cinematic",
+   "gen": 0.9
+  },
+  {
+   "name": "Origin_g4",
+   "time": 10,
+   "camera": "cinematic",
+   "gen": 0.9
+  },
+  {
+   "name": "zLife_normals",
+   "time": 64,
+   "camera": "side",
+   "debug": 1
+  },
+  {
+   "name": "zCiv_normals",
+   "time": 95,
+   "camera": "street",
+   "debug": 1
+  },
+  {
+   "name": "zGen_normals",
+   "time": 36,
+   "camera": "cinematic",
+   "debug": 1
+  },
+  {
+   "name": "zLife_wire",
+   "time": 64,
+   "camera": "side",
+   "debug": 5
+  },
+  {
+   "name": "zCiv_wire",
+   "time": 95,
+   "camera": "street",
+   "debug": 5
+  },
+  {
+   "name": "zGen_wire",
+   "time": 36,
+   "camera": "cinematic",
+   "debug": 5
+  }
+ ]
+}

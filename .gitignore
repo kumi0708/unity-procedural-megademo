@@ -15,3 +15,7 @@
 /.utmp/
 /Assets/Megademo/Generated/Audio/*.wav
 .preview/
+
+# written by every build
+Assets/StreamingAssets/commit.txt
+Assets/StreamingAssets/commit.txt.meta
