@@ -9,6 +9,13 @@ namespace Megademo
     {
         public override int Chapter => 5; Material ship, trails, back; Mesh hullA, hullB; IndirectBatch fleetA, fleetB; Fx fBack, fSdf, fGather; public const int TrailSegments = 72;
         static readonly string[] cams = { "cinematic", "fleet", "behind", "fractal", "free1", "free2", "free3" }; public override IReadOnlyList<string> CameraNames => cams; public override float FreeSpeed => 25; public override float FreeRange => 6000;
+        /// Inside the lattice the free camera slides along the walls of the level-0 shafts (all three axes are open).
+        public override Vector3 ClampFree(Vector3 p)
+        {
+            if (ctx.clock.Time < 159.5 || ctx.debug.generationMode) return p; const float L = 44, half = L / 6 - .55f; float cz = CamZ(ctx.clock.Time); p.z = Mathf.Clamp(p.z, cz - 90, cz + 110); var o = new Vector3(Mathf.Sin(p.z * .013f) * 9, Mathf.Cos(p.z * .0105f) * 6, 0); var q = p - o; q.x = Mathf.Clamp(q.x, -70, 70); q.y = Mathf.Clamp(q.y, -70, 70);
+            float D(float v) => v - Mathf.Round(v / L) * L; var d = new Vector3(D(q.x), D(q.y), D(q.z)); int inside = 0; for (int i = 0; i < 3; i++) if (Mathf.Abs(d[i]) <= half) inside++; if (inside >= 2) return p;
+            for (int need = 2 - inside; need > 0; need--) { int k = -1; float best = 1e9f; for (int i = 0; i < 3; i++) { float e = Mathf.Abs(d[i]) - half; if (e > 0 && e < best) { best = e; k = i; } } q[k] -= Mathf.Sign(d[k]) * best; d[k] = Mathf.Sign(d[k]) * half; } return q + new Vector3(Mathf.Sin(q.z * .013f) * 9, Mathf.Cos(q.z * .0105f) * 6, 0);
+        }
         public static float CamZ(double t) { float x = (float)t - 140; return x * 26 + 7 * Mathf.Max(0, x - 10) * Mathf.Min(1, (x - 10) / 6) - 14 * Mathf.Max(0, x - 24); }
         struct Ship { public Vector4 a, b; }
         protected override IEnumerator Build()
@@ -51,6 +58,7 @@ namespace Megademo
         public override CameraPose GetCamera(string n, double t)
         {
             float cz = CamZ(t); Vector3 F(float x, float y, float z) => new Vector3(x, y, cz + z);
+            if (t > 159 && (n == "free1" || n == "fleet" || n == "behind")) return new CameraPose(BeyondBend(F(n == "behind" ? -4 : 4, n == "fleet" ? 5 : -4, 0)), BeyondBend(F(-5, 6, 20)), 70);
             switch (n) { case "fleet": return new CameraPose(F(-52, 14, 40), F(-18, -4, 125), 50); case "behind": return new CameraPose(F(-22, 0, 20), F(-30, -8, 95), 48); case "fractal": return new CameraPose(BeyondBend(F(2.5f, -2, 0)), BeyondBend(F(-3, 3, 24)), 74); case "free1": return new CameraPose(F(24, 20, 10), F(0, 0, 120), 60); case "free2": return new CameraPose(BeyondBend(F(-4, 2, 0)), BeyondBend(F(4, -1, 20)), 80); case "free3": return new CameraPose(BeyondBend(F(0, 5, 0)), BeyondBend(F(0, -3, 22)), 65); }
             float k = M.Smooth(150, 160, t), w = 1 - k; var a = new Vector3(Mathf.Sin((float)(t - 140) * .30f) * 15 - 4, 3 + 5 * Mathf.Sin((float)(t - 140) * .23f + 1), 0); var f = BeyondBend(F(Mathf.Sin((float)t * .7f) * 1.7f, Mathf.Cos((float)t * .53f) * 1.5f, 0)); var p = Vector3.Lerp(F(a.x, a.y, 0), f, k); var q = Vector3.Lerp(F(a.x * .3f - 10 * M.Window(140, 143, 147, 151, t), -2, 90), BeyondBend(F(0, 0, 26)), k); return new CameraPose(p, q, Mathf.Lerp(54, 78, k), Mathf.Lerp(10 * Mathf.Sin((float)(t - 140) * .4f), 24 * Mathf.Sin((float)(t - 155) * .27f), k));
         }
