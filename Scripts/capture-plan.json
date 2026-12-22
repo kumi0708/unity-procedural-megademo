@@ -1,0 +1,283 @@
+{
+ "width": 1920,
+ "height": 1080,
+ "settle": 40,
+ "output": "Reports/Captures/plan",
+ "shots": [
+  {
+   "name": "Origin_005",
+   "time": 5,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Origin_012",
+   "time": 12,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Origin_017",
+   "time": 17,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Origin_free1",
+   "time": 9.5,
+   "camera": "free1"
+  },
+  {
+   "name": "Origin_free2",
+   "time": 9.5,
+   "camera": "free2"
+  },
+  {
+   "name": "Origin_free3",
+   "time": 9.5,
+   "camera": "free3"
+  },
+  {
+   "name": "Genesis_025",
+   "time": 25,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Genesis_036",
+   "time": 36,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Genesis_045",
+   "time": 45,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Genesis_049",
+   "time": 49,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Genesis_free1",
+   "time": 36,
+   "camera": "free1"
+  },
+  {
+   "name": "Genesis_free2",
+   "time": 36,
+   "camera": "free2"
+  },
+  {
+   "name": "Genesis_free3",
+   "time": 36,
+   "camera": "free3"
+  },
+  {
+   "name": "Life_054",
+   "time": 54,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_060",
+   "time": 60,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_064",
+   "time": 64,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_068",
+   "time": 68,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_074",
+   "time": 74,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_078",
+   "time": 78,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_free1",
+   "time": 64,
+   "camera": "free1"
+  },
+  {
+   "name": "Life_free2",
+   "time": 64,
+   "camera": "free2"
+  },
+  {
+   "name": "Life_free3",
+   "time": 64,
+   "camera": "free3"
+  },
+  {
+   "name": "Civilization_084",
+   "time": 84,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Civilization_095",
+   "time": 95,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Civilization_106",
+   "time": 106,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Civilization_free1",
+   "time": 95,
+   "camera": "free1"
+  },
+  {
+   "name": "Civilization_free2",
+   "time": 95,
+   "camera": "free2"
+  },
+  {
+   "name": "Civilization_free3",
+   "time": 95,
+   "camera": "free3"
+  },
+  {
+   "name": "Collapse_115",
+   "time": 115,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Collapse_125",
+   "time": 125,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Collapse_136",
+   "time": 136,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Collapse_free1",
+   "time": 125,
+   "camera": "free1"
+  },
+  {
+   "name": "Collapse_free2",
+   "time": 125,
+   "camera": "free2"
+  },
+  {
+   "name": "Collapse_free3",
+   "time": 125,
+   "camera": "free3"
+  },
+  {
+   "name": "Beyond_145",
+   "time": 145,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Beyond_155",
+   "time": 155,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Beyond_165",
+   "time": 165,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Beyond_free1",
+   "time": 155,
+   "camera": "free1"
+  },
+  {
+   "name": "Beyond_free2",
+   "time": 155,
+   "camera": "free2"
+  },
+  {
+   "name": "Beyond_free3",
+   "time": 155,
+   "camera": "free3"
+  },
+  {
+   "name": "Return_174",
+   "time": 174,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Return_179",
+   "time": 179,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Return_free1",
+   "time": 174,
+   "camera": "free1"
+  },
+  {
+   "name": "Return_free2",
+   "time": 174,
+   "camera": "free2"
+  },
+  {
+   "name": "Return_free3",
+   "time": 174,
+   "camera": "free3"
+  },
+  {
+   "name": "Whale_front",
+   "time": 64,
+   "camera": "front"
+  },
+  {
+   "name": "Whale_side",
+   "time": 64,
+   "camera": "side"
+  },
+  {
+   "name": "Whale_back",
+   "time": 64,
+   "camera": "back"
+  },
+  {
+   "name": "Whale_underside",
+   "time": 64,
+   "camera": "underside"
+  },
+  {
+   "name": "Whale_close",
+   "time": 64,
+   "camera": "close"
+  },
+  {
+   "name": "Whale_far",
+   "time": 64,
+   "camera": "far"
+  },
+  {
+   "name": "Whale_phase0",
+   "time": 63,
+   "camera": "side"
+  },
+  {
+   "name": "Whale_phase1",
+   "time": 63.827,
+   "camera": "side"
+  },
+  {
+   "name": "Whale_phase2",
+   "time": 64.653,
+   "camera": "side"
+  },
+  {
+   "name": "Whale_phase3",
+   "time": 65.48,
+   "camera": "side"
+  }
+ ]
+}

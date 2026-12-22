@@ -1,0 +1,7 @@
+#pragma kernel Main
+// Test only: evaluates the exact swim deformation used by the skin and the particles.
+float _DT;
+#include "../Shaders/WhaleSwim.hlsl"
+struct Dot { float3 p; float part; float3 n; float seed; float4 uv; };
+StructuredBuffer<Dot> _In; RWStructuredBuffer<float4> _Out; float _ProbeT,_ProbeBend; uint _Count;
+[numthreads(64,1,1)] void Main(uint3 id:SV_DispatchThreadID) { if(id.x<_Count) _Out[id.x]=float4(whaleSwim(_In[id.x].p,_In[id.x].part,_ProbeT,_ProbeBend),1); }

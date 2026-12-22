@@ -1,0 +1,11 @@
+#pragma kernel Main
+// Tileable caustics: warped periodic cell distances, brightened along the thin ridges.
+RWTexture2D<float4> _Out; float _T; uint _Size;
+float2 h2(int2 c,int per){ c=((c%per)+per)%per; uint2 v=uint2(c)*uint2(1597334677u,3812015801u); uint n=(v.x^v.y)*1597334677u; return float2(n&0xffffu,(n>>16)&0xffffu)/65535.0; }
+float2 cell(float2 p,int per,float t){ int2 i=floor(p); float2 f=p-i; float a=9,b=9; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){ int2 o=int2(x,y); float2 r=h2(i+o,per); float2 q=float2(o)+.5+.42*sin(t+6.2831853*r)-f; float d=dot(q,q); if(d<a){ b=a; a=d; } else if(d<b) b=d; } return float2(sqrt(a),sqrt(b)); }
+[numthreads(8,8,1)] void Main(uint3 id:SV_DispatchThreadID)
+{
+    float2 uv=(id.xy+.5)/_Size; float2 w=.035*float2(sin(6.2831853*(uv.y*2)+_T*.5)+.5*sin(6.2831853*(uv.x*3+uv.y*2)-_T*.7),cos(6.2831853*(uv.x*2)+_T*.43)+.5*cos(6.2831853*(uv.y*3-uv.x*2)+_T*.6)); float2 p=uv+w;
+    float2 a=cell(p*6,6,_T*.9), b=cell(p*10+3.7,10,-_T*1.1+2); float c=pow(saturate(1-(a.y-a.x)*1.25),7)*1.35+pow(saturate(1-(b.y-b.x)*1.2),6)*.65; float broad=.5+.5*sin(6.2831853*(uv.x+uv.y)+_T*.3)*sin(6.2831853*(uv.x-uv.y*2)-_T*.2);
+    c=(c*(.55+.75*broad)+.05); _Out[id.xy]=float4(c,c,c,1);
+}

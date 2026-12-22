@@ -1,0 +1,1 @@
+{ "name": "Megademo.Editor", "rootNamespace": "Megademo.Editor", "references": ["Megademo.Runtime","Unity.RenderPipelines.HighDefinition.Runtime","Unity.RenderPipelines.HighDefinition.Editor","Unity.RenderPipelines.Core.Runtime","Unity.RenderPipelines.Core.Editor"], "includePlatforms": ["Editor"] }

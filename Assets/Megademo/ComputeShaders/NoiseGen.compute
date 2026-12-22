@@ -1,0 +1,19 @@
+#pragma kernel Volume
+#pragma kernel Plane
+// All textures in the demo originate here: tileable Perlin / Worley fbm.
+RWTexture3D<unorm float4> _Out3;
+RWTexture2D<float4> _Out2;
+uint3 pcg3(uint3 v){ v=v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return v; }
+float3 H(int3 p,int per){ p=((p%per)+per)%per; return float3(pcg3(uint3(p)+uint3(7,113,1031)*uint(per))>>8)/16777215.0; }
+float perlin(float3 p,int per){ int3 i=floor(p); float3 f=frac(p),u=f*f*f*(f*(f*6-15)+10); float r=0;
+  for(int k=0;k<8;k++){ int3 o=int3(k&1,(k>>1)&1,k>>2); float3 g=normalize(H(i+o,per)*2-1+1e-5); float3 w=lerp(1-u,u,float3(o)); r+=w.x*w.y*w.z*dot(g,f-float3(o)); } return r; }
+float worley(float3 p,int per){ int3 i=floor(p); float3 f=frac(p); float d=9; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ int3 o=int3(x,y,z); float3 q=float3(o)+H(i+o,per)-f; d=min(d,dot(q,q)); } return 1-saturate(sqrt(d)); }
+[numthreads(4,4,4)] void Volume(uint3 id:SV_DispatchThreadID){
+  float3 p=(id+0.5)/128.0; float a=0,s=.5; int f=4; for(int o=0;o<5;o++){ a+=s*perlin(p*f,f); f*=2; s*=.5; }
+  float w=worley(p*4,4)*.625+worley(p*8,8)*.25+worley(p*16,16)*.125; float w2=worley(p*10,10)*.625+worley(p*20,20)*.25+worley(p*40,40)*.125;
+  float single=perlin(p*8,8);
+  _Out3[id]=float4(saturate(a*.75+.5),w,w2,saturate(single*.7+.5)); }
+[numthreads(8,8,1)] void Plane(uint3 id:SV_DispatchThreadID){
+  float2 p=(id.xy+0.5)/1024.0; float a=0,b=0,s=.5; int f=8; for(int o=0;o<7;o++){ a+=s*perlin(float3(p*f,.37+o),f); b+=s*perlin(float3(p*f,3.71+o*1.7),f); f*=2; s*=.5; }
+  float w=worley(float3(p*24,.5),24); float fine=perlin(float3(p*128,.5),128)*.6+perlin(float3(p*256,.5),256)*.4;
+  _Out2[id.xy]=float4(a*.8+.5,b*.8+.5,w,fine*.7+.5); }

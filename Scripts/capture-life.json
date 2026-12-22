@@ -1,0 +1,103 @@
+{
+ "width": 1920,
+ "height": 1080,
+ "settle": 40,
+ "output": "Reports/Captures/life",
+ "shots": [
+  {
+   "name": "Life_054",
+   "time": 54,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_060",
+   "time": 60,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_064",
+   "time": 64,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_068",
+   "time": 68,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_074",
+   "time": 74,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_078",
+   "time": 78,
+   "camera": "cinematic"
+  },
+  {
+   "name": "Life_free1",
+   "time": 64,
+   "camera": "free1"
+  },
+  {
+   "name": "Life_free2",
+   "time": 64,
+   "camera": "free2"
+  },
+  {
+   "name": "Life_free3",
+   "time": 64,
+   "camera": "free3"
+  },
+  {
+   "name": "Whale_front",
+   "time": 64,
+   "camera": "front"
+  },
+  {
+   "name": "Whale_side",
+   "time": 64,
+   "camera": "side"
+  },
+  {
+   "name": "Whale_back",
+   "time": 64,
+   "camera": "back"
+  },
+  {
+   "name": "Whale_underside",
+   "time": 64,
+   "camera": "underside"
+  },
+  {
+   "name": "Whale_close",
+   "time": 64,
+   "camera": "close"
+  },
+  {
+   "name": "Whale_far",
+   "time": 64,
+   "camera": "far"
+  },
+  {
+   "name": "Whale_phase0",
+   "time": 63,
+   "camera": "side"
+  },
+  {
+   "name": "Whale_phase1",
+   "time": 63.827,
+   "camera": "side"
+  },
+  {
+   "name": "Whale_phase2",
+   "time": 64.653,
+   "camera": "side"
+  },
+  {
+   "name": "Whale_phase3",
+   "time": 65.48,
+   "camera": "side"
+  }
+ ]
+}

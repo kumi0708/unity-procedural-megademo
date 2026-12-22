@@ -1,0 +1,25 @@
+#pragma kernel Main
+// Time-evaluable shoal: no history, so seek / pause / slow motion are exact.
+struct Fish { float4 p; float4 f; float4 q; };   // position+size, heading+phase, previous position+seed
+RWStructuredBuffer<Fish> _Out; Texture2D<float4> _Noise; SamplerState sampler_Noise; uint _Count; float _T,_TP; float4 _WA,_WB,_WAP,_WBP; float4 _Centre; 
+uint pcg(uint v){ uint s=v*747796405u+2891336453u; uint w=((s>>((s>>28u)+4u))^s)*277803737u; return (w>>22u)^w; }
+float h1(uint v){ return (pcg(v)>>8)/16777215.0; }
+float3 N(float2 p){ return _Noise.SampleLevel(sampler_Noise,p,2).rgb-.5; }
+float3 path(float4 a,float school,float t,float3 wa,float3 wb)
+{
+    float ph=a.x*6.2831853+t*(.46+.20*a.w); float3 p;
+    if(school<.74){ // rotating bait ball that breathes and leans
+        float v=a.y-.5, tw=sin(t*.31+a.y*4)*1.6; float R=(2.4+4.6*sqrt(a.z))*(1+.30*sin(a.y*5+t*.43))*(1-.55*pow(abs(v)*2,2.2));
+        p=float3(cos(ph)*R+tw,v*12.5+sin(ph*2+a.z*6)*.8,sin(ph)*R+cos(t*.27+a.y*3)*1.4)+_Centre.xyz; }
+    else { // ribbon school sweeping around the ball
+        float k=t*.105+a.x*.85; float3 c=float3(cos(k*2.1)*15,sin(k*3.3)*4.5+1.5,sin(k*2.1)*11-3); float3 o=float3(sin(a.y*40+t*.6),cos(a.z*37+t*.5)*.75,sin(a.w*31+t*.55))*(.7+1.6*a.z); p=c+o+_Centre.xyz; }
+    p+=N(float2(a.x+t*.013,a.y*.7+t*.004)).xyz*float3(3.2,2.4,3.2)+N(float2(a.z*1.7-t*.03,a.w)).yzx*.9;
+    float3 ab=wb-wa; float u=saturate(dot(p-wa,ab)/dot(ab,ab)); float3 d=p-(wa+ab*u); float l=length(d); float r=lerp(2.2,1.2,u);
+    p+=d/(l+.01)*(r+6.5)*exp(-l*l*.030); return p;
+}
+[numthreads(64,1,1)] void Main(uint3 id:SV_DispatchThreadID)
+{
+    if(id.x>=_Count) return; uint k=id.x*5u+17u; float4 a=float4(h1(k),h1(k+1),h1(k+2),h1(k+3)); float school=h1(k+4);
+    float3 p=path(a,school,_T,_WA.xyz,_WB.xyz), n=path(a,school,_T+.08,_WA.xyz,_WB.xyz), q=path(a,school,_TP,_WAP.xyz,_WBP.xyz);
+    Fish o; float size=(.40+.30*a.w)*(school<.74?1:.72); o.p=float4(p,size); float3 f=n-p; float fl=length(f); o.f=float4(fl>1e-5?f/fl:float3(1,0,0),a.x*40+school*9); o.q=float4(q,school<.74?a.w:-a.w); _Out[id.x]=o;
+}

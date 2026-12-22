@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Megademo.Editor
+{
+    /// Generates every derived asset (HDRP shader wrappers, score, shader index). Safe to run repeatedly.
+    public static class Generation
+    {
+        struct LitDef { public string name, include, cull, defines; }
+        static readonly LitDef[] Lits =
+        {
+            new LitDef { name = "Whale", include = "Whale.hlsl", cull = "Back" },
+            new LitDef { name = "Fish", include = "Fish.hlsl", cull = "Off", defines = "#define MD_DOUBLESIDED" },
+        };
+
+        public static void GenerateAll()
+        {
+            GenerateShaders();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            GenerateAudio();
+            WriteCommit();
+            Setup.CreateLibrary();
+            Validation.ValidateGeneratedAssets();
+            Debug.Log("[Generate] complete");
+        }
+
+        public static void GenerateShaders()
+        {
+            string dir = Setup.Root + "/Shaders/Generated"; Directory.CreateDirectory(dir);
+            string t = File.ReadAllText(Setup.Root + "/Shaders/LitTemplate.txt");
+            foreach (var d in Lits)
+            {
+                string s = t.Replace("{{NAME}}", d.name).Replace("{{INCLUDE}}", d.include).Replace("{{CULL}}", d.cull).Replace("{{SHADOWCULL}}", d.cull == "Off" ? "Off" : "Back").Replace("{{DEFINES}}", d.defines ?? "");
+                WriteIfChanged($"{dir}/{d.name}.shader", s);
+            }
+        }
+        public static bool WriteIfChanged(string path, string text)
+        {
+            if (File.Exists(path) && File.ReadAllText(path) == text) return false;
+            File.WriteAllText(path, text); return true;
+        }
+        /// The score is deterministic, so it is rendered again only when the synthesiser source changes (or the file is missing).
+        public static void GenerateAudio()
+        {
+            string dir = Setup.Root + "/Generated/Audio", wav = dir + "/score.wav", stamp = "Library/megademo-score.hash"; Directory.CreateDirectory(dir);
+            string h = Hash128.Compute(File.ReadAllText(Setup.Root + "/Runtime/Audio/ScoreSynth.cs")).ToString(); if (File.Exists(wav) && File.Exists(stamp) && File.ReadAllText(stamp) == h) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew(); var pcm = ScoreSynth.Render(out float peak, out float rms); ScoreSynth.WriteWav(wav, pcm); File.WriteAllText(stamp, h);
+            Debug.Log($"[Score] {pcm.Length / 2 / 48000.0:F1}s peak={peak:F3} rms={rms:F3} in {sw.Elapsed.TotalSeconds:F1}s");
+            AssetDatabase.ImportAsset(wav, ImportAssetOptions.ForceSynchronousImport);
+            var im = (AudioImporter)AssetImporter.GetAtPath(wav); var st = im.defaultSampleSettings;
+            if (st.loadType != AudioClipLoadType.CompressedInMemory || st.preloadAudioData == false) { st.loadType = AudioClipLoadType.CompressedInMemory; st.compressionFormat = AudioCompressionFormat.Vorbis; st.quality = .9f; st.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate; st.preloadAudioData = true; im.forceToMono = false; im.loadInBackground = false; im.defaultSampleSettings = st; im.SaveAndReimport(); }
+        }
+        static void WriteCommit()
+        {
+            Directory.CreateDirectory("Assets/StreamingAssets");
+            string c = "uncommitted";
+            try
+            {
+                var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", "rev-parse --short HEAD") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true });
+                string o = p.StandardOutput.ReadToEnd().Trim(); p.WaitForExit(); if (p.ExitCode == 0 && o.Length > 0) c = o;
+            }
+            catch (System.Exception e) { Debug.LogWarning("git unavailable: " + e.Message); }
+            WriteIfChanged("Assets/StreamingAssets/commit.txt", c);
+        }
+    }
+
+    public static class Validation
+    {
+        public static void ValidateGeneratedAssets()
+        {
+            var problems = new List<string>();
+            var lib = AssetDatabase.LoadAssetAtPath<MegademoAssets>(Setup.LibraryPath);
+            if (!lib) problems.Add("missing asset library");
+            else
+            {
+                foreach (var s in lib.shaders) { if (!s) problems.Add("missing shader reference"); else foreach (var m in ShaderUtil.GetShaderMessages(s)) if (m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error) problems.Add($"{s.name}: {m.message} ({m.file}:{m.line})"); }
+                foreach (var c in lib.computes) if (!c) problems.Add("missing compute reference"); else foreach (var m in ShaderUtil.GetComputeShaderMessages(c)) if (m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error) problems.Add($"{c.name}: {m.message}");
+            }
+            if (!File.Exists(Setup.ScenePath)) problems.Add("missing bootstrap scene");
+            foreach (var p in problems) Debug.LogError("[Validate] Shader error/asset problem: " + p);
+            if (problems.Count > 0) throw new System.Exception("Validation failed: " + problems.Count);
+            Debug.Log($"[Validate] ok shaders={lib.shaders.Length} computes={lib.computes.Length}");
+        }
+    }
+}

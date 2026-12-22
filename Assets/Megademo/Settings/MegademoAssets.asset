@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cdc53edc23400749b67482479cc8ece, type: 3}
+  m_Name: MegademoAssets
+  m_EditorClassIdentifier: Megademo.Runtime::Megademo.MegademoAssets
+  shaders:
+  - {fileID: 4800000, guid: eabea8dd02143a94e9ad7a44440eef82, type: 3}
+  - {fileID: 4800000, guid: 1e23f1b9642633544a4148a73262a6b1, type: 3}
+  - {fileID: 4800000, guid: b8f1238c492ae9b458a404735816b685, type: 3}
+  - {fileID: 4800000, guid: c49d0e3b871cd754c82ca581d989a18b, type: 3}
+  - {fileID: 4800000, guid: 4f5d524673fbe5b4e83142f92fcf4154, type: 3}
+  - {fileID: 4800000, guid: db42b256a5e732e4490f3729b75886a6, type: 3}
+  computes:
+  - {fileID: 7200000, guid: 675c023628970674a9dfc2de70484298, type: 3}
+  - {fileID: 7200000, guid: 41e66b8aed6a41c4a966c27f4733d3e9, type: 3}
+  - {fileID: 7200000, guid: ebc02a8310aa1f84eba5402f947e7330, type: 3}
+  - {fileID: 7200000, guid: 22a9530c3efd6574f854f88b207c0be8, type: 3}
+  music: {fileID: 8300000, guid: b8053ffc8fc8cad44a398d6b942208df, type: 3}
+  panelTheme: {fileID: -4733365628477956816, guid: b69ef37a82ee80046b0fb72ce07a8779, type: 3}

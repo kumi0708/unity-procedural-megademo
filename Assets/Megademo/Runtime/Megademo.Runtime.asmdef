@@ -1,0 +1,1 @@
+{ "name": "Megademo.Runtime", "rootNamespace": "Megademo", "references": ["Unity.RenderPipelines.HighDefinition.Runtime","Unity.RenderPipelines.Core.Runtime","Unity.InputSystem","Unity.Burst","Unity.Collections","Unity.Mathematics"], "allowUnsafeCode": true, "autoReferenced": true }
