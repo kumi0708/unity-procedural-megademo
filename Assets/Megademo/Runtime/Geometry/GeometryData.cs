@@ -90,10 +90,12 @@ namespace Megademo
             foreach (var e in edges.Values) if (e != 0) r.openEdges++;
             return r;
         }
+        /// HDRP attributes are float2, so a float4 stream occupies two channels: n and n + 2.
+        static void Split(Mesh m, int ch, List<Vector4> d) { var a = new Vector2[d.Count]; var b = new Vector2[d.Count]; for (int i = 0; i < a.Length; i++) { a[i] = new Vector2(d[i].x, d[i].y); b[i] = new Vector2(d[i].z, d[i].w); } m.SetUVs(ch, a); m.SetUVs(ch + 2, b); }
         public Mesh ToMesh(string name, bool keepReadable = false)
         {
             var m = new Mesh { name = name, indexFormat = pos.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16, hideFlags = HideFlags.HideAndDontSave };
-            m.SetVertices(pos); m.SetNormals(nrm); m.SetUVs(0, uv0); m.SetUVs(1, uv1); m.SetColors(col);
+            m.SetVertices(pos); m.SetNormals(nrm); Split(m, 0, uv0); Split(m, 1, uv1); m.SetColors(col);
             var tan = new List<Vector4>(pos.Count); foreach (var n in nrm) { var t = Vector3.Cross(Mathf.Abs(n.y) < 0.99f ? Vector3.up : Vector3.right, n).normalized; tan.Add(new Vector4(t.x, t.y, t.z, 1)); }
             m.SetTangents(tan); m.SetTriangles(idx, 0); m.RecalculateBounds(); m.UploadMeshData(!keepReadable); return m;
         }

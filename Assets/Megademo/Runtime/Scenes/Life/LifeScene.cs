@@ -34,20 +34,20 @@ namespace Megademo
         static readonly string[] cams = { "cinematic", "front", "side", "back", "underside", "close", "far", "eye", "flipper", "free1", "free2", "free3" };
         public override IReadOnlyList<string> CameraNames => cams;
 
-        Mesh[] whaleLods; Mesh fishMesh; Material whale, dots, snow, fish; UnderwaterFx water; IndirectBatch shoal; GraphicsBuffer fishBuf, dotBuf; ComputeShader fishCs;
+        Mesh[] whaleLods; Mesh fishMesh; Material whale, whaleGen, dots, snow, fish; UnderwaterFx water; IndirectBatch shoal; GraphicsBuffer fishBuf, dotBuf; ComputeShader fishCs;
         public GeometryData WhaleData { get; private set; } public SurfaceSample[] DotSamples { get; private set; } public GraphicsBuffer FishBuffer => fishBuf;
         public int FishCount { get; private set; }
 
         // time, x, y, z : position of the whale's centre
         static readonly Track path = new Track(49, -86, -15, 52, 53, -66, -12, 45, 57, -45, -8, 36, 61, -25.5f, -3.6f, 25.5f, 64, -13, -.6f, 18.2f, 67, -2, 2.2f, 13.6f, 70, 8, 5.2f, 12.8f, 74, 20, 9.5f, 15, 78, 30, 15.5f, 20, 82, 38, 25, 26);
-        static readonly Track camPos = new Track(49, 6, 4, -14, 53, 4, 2, -9, 57, -3, -1.0f, 2, 60, -5.5f, -1.8f, 7.2f, 63, -5.2f, -3.2f, 9.2f, 66, -1.5f, -5.2f, 9.6f, 69, 5, -6.6f, 11.5f, 72, 12.5f, -3.5f, 9.5f, 75, 19, 3.6f, 4.2f, 78, 25, 8.5f, 5.5f, 82, 29, 12.5f, 8);
-        static readonly Track camAim = new Track(49, 2, 6, 18, 53, -4, 3.5f, 19, 57, -20, -3, 22, 60, -20, -3, 22, 63, -13, -.6f, 18, 66, -6.5f, 1.6f, 14.8f, 69, 3.5f, 4.4f, 13, 72, 13.5f, 7.0f, 13.6f, 75, 22, 10.6f, 15.5f, 78, 29, 15.5f, 19, 82, 33, 25, 23);
+        static readonly Track camPos = new Track(49, 8, 3, -8, 53, 5, .5f, 3.5f, 57, -11, -2.6f, 11, 60, -13, -5.2f, 15.5f, 63, -7.0f, -5.0f, 10.5f, 66, -1.5f, -9.8f, 9.2f, 69, 5, -10.2f, 11.0f, 72, 12.5f, -3.5f, 9.5f, 75, 19, 3.6f, 4.2f, 78, 25, 8.5f, 5.5f, 82, 29, 12.5f, 8);
+        static readonly Track camAim = new Track(49, 2, 6, 18, 53, -1, 4.0f, 18, 57, -34, -5.5f, 28, 60, -28, -4.0f, 26, 63, -13, -.6f, 18, 66, -4.6f, 2.6f, 14.2f, 69, 3.5f, 4.4f, 13, 72, 13.5f, 7.0f, 13.6f, 75, 22, 10.6f, 15.5f, 78, 29, 15.5f, 19, 82, 33, 25, 23);
         static readonly Track camRoll = Track.Scalar(49, 5, 54, -3, 60, 3, 66, -5, 70, 6, 75, -4, 80, 2);
         static readonly Vector3 shoalCentre = new Vector3(1, 4.5f, 17);
 
         protected override IEnumerator Build()
         {
-            var q = ctx.quality; whale = Mat("Megademo/Whale"); dots = Mat("Megademo/WhaleDots"); snow = Mat("Megademo/MarineSnow"); fish = Mat("Megademo/Fish"); water = new UnderwaterFx(ctx);
+            var q = ctx.quality; whale = Mat("Megademo/Whale"); whaleGen = Mat("Megademo/WhaleGen"); dots = Mat("Megademo/WhaleDots"); snow = Mat("Megademo/MarineSnow"); fish = Mat("Megademo/Fish"); water = new UnderwaterFx(ctx);
             int[,] lod = { { 160, 96 }, { 220, 128 }, { 300, 192 }, { 400, 256 } }; int lv = (int)q.level;
             WhaleData = WhaleGeometry.Build(lod[lv, 0], lod[lv, 1]); yield return null;
             whaleLods = new[] { Own(WhaleData.ToMesh("Whale")), Own(WhaleGeometry.Build(110, 56).ToMesh("WhaleShadow")) }; yield return null;
@@ -88,7 +88,8 @@ namespace Megademo
         {
             float t = (float)td; var m = WhaleMatrix(td, out float bend); var mp = WhaleMatrix(ctx.previousTime, out float bendP);
             Shader.SetGlobalMatrix("_WhaleM", m); Shader.SetGlobalMatrix("_WhaleMP", mp); Shader.SetGlobalFloat("_WhaleBend", bend); Shader.SetGlobalFloat("_WhaleBendP", bendP);
-            float glow = M.Smooth(72.5f, 75.5f, t), rise = M.Smooth(74.5f, 80.5f, t); Shader.SetGlobalFloat("_WhaleGlow", glow); Shader.SetGlobalFloat("_Rise", rise);
+            int gen = ctx.debug.generationMode ? Mathf.Min(6, (int)(ctx.debug.generation * 7)) : 9; Shader.SetGlobalFloat("_WhaleRest", gen < 5 ? 1 : 0); // curves, rings, triangles, fins, material, swim, particles
+            float glow = gen < 9 ? (gen == 6 ? 1 : 0) : M.Smooth(72.5f, 75.5f, t), rise = gen < 9 ? 0 : M.Smooth(74.5f, 80.5f, t); Shader.SetGlobalFloat("_WhaleGlow", glow); Shader.SetGlobalFloat("_Rise", rise);
             float light = Mathf.Lerp(1f, .34f, M.Smooth(73, 79.5f, t)); light *= Mathf.Lerp(.75f, 1, M.Smooth(50, 57, t));
             var a = P(m, -.6f); var b = P(m, -12.5f);
             water.Apply(ctx, t, Sun, Surface, light, 1.0f, a, b);
@@ -96,8 +97,8 @@ namespace Megademo
             fishCs.SetVector("_WA", a); fishCs.SetVector("_WB", b); fishCs.SetVector("_WAP", P(mp, -.6f)); fishCs.SetVector("_WBP", P(mp, -12.5f)); fishCs.SetVector("_Centre", shoalCentre); fishCs.Dispatch(0, (FishCount + 63) / 64, 1, 1);
 
             var wb = new Bounds(m.MultiplyPoint3x4(new Vector3(-7, 0, 0)), Vector3.one * 24);
-            Gpu.DrawMesh(whaleLods[0], whale, Matrix4x4.identity, wb, ShadowCastingMode.Off, true);
-            Gpu.DrawMesh(whaleLods[1], whale, Matrix4x4.identity, wb, ShadowCastingMode.ShadowsOnly);
+            Gpu.DrawMesh(whaleLods[0], gen < 4 ? whaleGen : whale, Matrix4x4.identity, wb, ShadowCastingMode.Off, true);
+            if (gen >= 4) Gpu.DrawMesh(whaleLods[1], whale, Matrix4x4.identity, wb, ShadowCastingMode.ShadowsOnly);
             shoal.Draw();
             snow.SetFloat("_SnowAmount", 1f); snow.SetFloat("_Bubbles", .10f); Gpu.DrawSprites(snow, 9000, new Bounds(ctx.pose.position, Vector3.one * 60));
             if (glow > .001f) Gpu.DrawSprites(dots, DotSamples.Length, new Bounds(wb.center, Vector3.one * 60));

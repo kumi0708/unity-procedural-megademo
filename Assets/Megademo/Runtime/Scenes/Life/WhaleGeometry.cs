@@ -10,9 +10,9 @@ namespace Megademo
         public const int Body = 0, Fluke = 1, FlipperR = 2, FlipperL = 3, Dorsal = 4, Eye = 5;
         // Spec control points, plus extra points near the snout for a rounded rostrum and a slimmer peduncle.
         static readonly float[] S = { 0, .008f, .022f, .045f, .10f, .20f, .30f, .42f, .55f, .62f, .70f, .82f, .92f, 1f };
-        static readonly float[] W = { .04f, .30f, .47f, .64f, .86f, 1.16f, 1.30f, 1.20f, .95f, .79f, .60f, .33f, .17f, .10f };
-        static readonly float[] T = { .05f, .13f, .20f, .29f, .45f, .76f, 1.00f, 1.06f, .95f, .86f, .68f, .43f, .28f, .15f };
-        static readonly float[] B = { .10f, .30f, .46f, .64f, .92f, 1.34f, 1.46f, 1.24f, .90f, .74f, .58f, .38f, .25f, .14f };
+        static readonly float[] W = { .03f, .20f, .35f, .51f, .79f, 1.16f, 1.30f, 1.20f, .95f, .79f, .60f, .33f, .17f, .10f };
+        static readonly float[] T = { .04f, .11f, .17f, .25f, .42f, .76f, 1.00f, 1.06f, .95f, .86f, .68f, .43f, .28f, .15f };
+        static readonly float[] B = { .06f, .20f, .34f, .51f, .83f, 1.34f, 1.46f, 1.24f, .90f, .74f, .58f, .38f, .25f, .14f };
         public static float Width(float s) => Curves.Pchip(S, W, s);
         public static float Top(float s) => Curves.Pchip(S, T, s);
         public static float Bottom(float s) => Curves.Pchip(S, B, s);
@@ -24,12 +24,12 @@ namespace Megademo
         {
             var l = new List<Bump>(); float up = Mathf.PI / 2;
             void Both(float s, float a, float r, float h) { l.Add(new Bump { s = s, a = a, r = r, h = h }); l.Add(new Bump { s = s, a = Mathf.PI - a, r = r, h = h }); }
-            for (int i = 0; i < 5; i++) l.Add(new Bump { s = .026f + i * .022f, a = up, r = .085f, h = .042f });           // median row
-            for (int i = 0; i < 7; i++) Both(.014f + i * .020f, up - .62f - i * .025f, .085f + .01f * (i % 3), .045f);          // lateral rostrum rows
+            for (int i = 0; i < 5; i++) l.Add(new Bump { s = .026f + i * .022f, a = up, r = .085f, h = .060f });           // median row
+            for (int i = 0; i < 7; i++) Both(.014f + i * .020f, up - .62f - i * .025f, .085f + .01f * (i % 3), .062f);          // lateral rostrum rows
             for (int i = 0; i < 6; i++) Both(.020f + i * .021f, -.42f - (i % 2) * .17f, .075f, .036f);                       // lower jaw
             for (int i = 0; i < 3; i++) Both(.012f + i * .012f, -1.05f + i * .12f, .07f, .035f);                                // chin
             l.Add(new Bump { s = .168f, a = up, r = .27f, h = .085f });                                                         // splash guard
-            Both(.205f, .03f, .20f, .055f);                                                                                    // eyelid swelling
+            Both(.205f, .06f, .17f, .050f);                                                                                    // eyelid swelling
             return l;
         }
         /// Mouth line as an angle around the body.
@@ -49,7 +49,7 @@ namespace Megademo
                 float m = MouthAngle(s), mw = M.Window(.004f, .02f, .185f, .215f, s);
                 k += mw * (.055f * (1 - M.Smooth(m - .05f, m + .02f, side)) * M.Smooth(-1.3f, -.2f, side) - .075f * Mathf.Exp(-Sq((side - m - .015f) / .035f)));
                 float phi = side + Mathf.PI / 2; // 0 straight down
-                k -= Pleat(s, phi) * .020f;
+                k -= Pleat(s, phi) * .024f;
                 foreach (var b in bumps)
                 {
                     float ds = (s - b.s) * L; if (Mathf.Abs(ds) > b.r * 3) continue;
@@ -64,7 +64,7 @@ namespace Megademo
         public static float Pleat(float s, float phi)
         {
             float reach = Mathf.Lerp(1.38f, .55f, M.Smooth(.18f, .54f, s)); float mask = M.Window(.012f, .05f, .40f, .55f, s) * (1 - M.Smooth(reach - .22f, reach, Mathf.Abs(phi)));
-            return mask * Mathf.Pow(Mathf.Abs(Mathf.Cos(phi * 31f)), 5);
+            return mask * Mathf.Pow(Mathf.Abs(Mathf.Cos(phi * 23f)), 3);
         }
 
         /// Maps an index to an angle with extra resolution on the pleated underside.
@@ -87,8 +87,8 @@ namespace Megademo
             Fin(g, Dorsal, fs / 2, fc, DorsalFrame, 0, 1);
             foreach (int side in new[] { 1, -1 })
             {
-                v0 = g.pos.Count; i0 = g.idx.Count; var e = BodyPoint(.203f, side > 0 ? .02f : Mathf.PI - .02f, false); e.z += side * .012f;
-                g.Surface(12, 18, i => Mathf.PI * i / 12f, j => 2 * Mathf.PI * j / 18f, (a, b) => e + .098f * new Vector3(Mathf.Sin(a) * Mathf.Cos(b), Mathf.Sin(a) * Mathf.Sin(b), Mathf.Cos(a) * side), (a, b) => new Vector4(.203f, 0, a / Mathf.PI, b), (a, b) => Part(Eye, e));
+                v0 = g.pos.Count; i0 = g.idx.Count; var e = BodyPoint(.203f, side > 0 ? .02f : Mathf.PI - .02f, false); e.z += side * .008f;
+                g.Surface(12, 18, i => Mathf.PI * i / 12f, j => 2 * Mathf.PI * j / 18f, (a, b) => e + .058f * new Vector3(Mathf.Sin(a) * Mathf.Cos(b), Mathf.Sin(a) * Mathf.Sin(b), Mathf.Cos(a) * side), (a, b) => new Vector4(.203f, 0, a / Mathf.PI, b), (a, b) => Part(Eye, e));
                 Finish(g, v0, i0);
             }
             return g;
@@ -124,7 +124,7 @@ namespace Megademo
             float span = Mathf.Lerp(-.12f, 1, u), sp = Mathf.Max(0, span);
             var c = new Vector3(-3.55f - 1.75f * span - .95f * sp * sp, -.70f - 1.10f * span - .55f * sp * sp, 1.02f + 3.95f * span - .35f * sp * sp);
             float flare = 1 - M.Smooth(-.02f, .16f, span);
-            float ch = Curves.Pchip(new[] { 0, .15f, .35f, .55f, .75f, .9f, 1f }, new[] { 1.02f, .98f, 1.06f, .98f, .80f, .60f, .46f }, sp) * TipRound(sp, .86f) * (1 + .45f * flare) + .004f;
+            float ch = Curves.Pchip(new[] { 0, .15f, .35f, .55f, .75f, .9f, 1f }, new[] { 1.02f, .98f, 1.06f, .98f, .80f, .60f, .46f }, sp) * TipRound(sp, .86f) * (1 + .12f * flare) + .004f;
             // leading edge tubercles: irregular rounded knobs, larger towards the wrist and tip
             float[] kn = { .13f, .22f, .32f, .41f, .50f, .585f, .665f, .74f, .81f, .875f, .93f }; float knob = 0;
             for (int i = 0; i < kn.Length; i++) knob += Mathf.Exp(-Sq((sp - kn[i]) / .020f)) * (i % 3 == 1 ? .13f : .085f);
@@ -132,7 +132,7 @@ namespace Megademo
             chord = (chord - dir * Vector3.Dot(chord, dir)).normalized; var n = Vector3.Cross(chord, dir);
             float trailWave = .025f * Mathf.Sin(sp * 23) * M.Window(.1f, .3f, .85f, .97f, sp);
             Vector3 S(Vector3 v) => new Vector3(v.x, v.y, v.z * sd);
-            return new Frame { lead = S(c - chord * (.36f * ch + knob * Mathf.Min(1, ch * 2))), trail = S(c + chord * (.64f * ch + trailWave)), thick = S(n), t = ch * Mathf.Lerp(.23f, .13f, sp) * (1 + .9f * flare) + .01f * knob };
+            return new Frame { lead = S(c - chord * (.36f * ch + knob * Mathf.Min(1, ch * 2))), trail = S(c + chord * (.64f * ch + trailWave)), thick = S(n), t = ch * Mathf.Lerp(.23f, .13f, sp) * (1 + .35f * flare) + .01f * knob };
         }
         static Frame FlukeFrame(float u)
         {

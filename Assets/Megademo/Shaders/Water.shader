@@ -12,16 +12,19 @@ Shader "Hidden/Megademo/Underwater"
     float4 FragShafts(Varyings i):SV_Target
     {
         float2 uv=FxUV(i); float3 rd=FxRay(uv), ro=_WorldSpaceCameraPos; float raw=FxRawDepth(uv); float tmax=min(FxDistance(uv,raw),46); if(FxIsSky(raw)) tmax=46;
-        if(rd.y>.001) tmax=min(tmax,(_WaterSurf-ro.y)/rd.y); const int N=26; float dt=tmax/N; float t=dt*frac(mdIGN(i.positionCS.xy)+frac(_TaaFrameInfo.z*.61803)); float3 sum=0; float mu=saturate(dot(rd,_WaterSun)); float ph=.22+1.5*pow(mu,3)+3.0*pow(mu,18);
-        for(int k=0;k<N;k++){ float3 p=ro+rd*t; float2 q=p.xz-_WaterSun.xz/_WaterSun.y*(p.y-_WaterSurf); float depth=max(_WaterSurf-p.y,0); float c=caustL(q*.62,1.6+depth*.035); c=c*c*1.5; sum+=c*bodyShadow(p)*exp(-depth*float3(.055,.026,.022))*waterTrans(t)*dt; t+=dt; }
+        if(rd.y>.001) tmax=min(tmax,(_WaterSurf-ro.y)/rd.y); const int N=26; float dt=tmax/N; float t=dt*frac(mdIGN(i.positionCS.xy)+frac(_TaaFrameInfo.z*.61803)); float3 sum=0; float mu=saturate(dot(rd,_WaterSun)); float ph=.24+1.3*pow(mu,3)+1.3*pow(mu,14);
+        for(int k=0;k<N;k++){ float3 p=ro+rd*t; float2 q=p.xz-_WaterSun.xz/_WaterSun.y*(p.y-_WaterSurf); float depth=max(_WaterSurf-p.y,0); float c=caustL(q*.62,1.6+depth*.035); c=c*c*1.5; sum+=c*bodyShadow(p)*exp(-depth*float3(.055,.026,.022))*waterTrans(t)*smoothstep(0,9,t)*dt; t+=dt; }
         return float4(sum*float3(.40,.90,.92)*ph*_ShaftGain*_WaterLight*.055,1);
     }
     float3 surface(float3 ro,float3 rd,float3 col)
     {   // underside of the sea: Snell window broken up by waves
-        float t=(_WaterSurf-ro.y)/rd.y; if(rd.y<.012||t<0) return col; float2 p=(ro+rd*t).xz; float lod=log2(1+t*.10); float2 n=0; float2 q=p*.021; 
-        n+=(N2L(q+_DT*.0035,lod).xy-.5)*1.1; n+=(N2L(q*2.7-_DT*.0085+.3,lod).xy-.5)*.85; n+=(N2L(q*6.3+float2(_DT*.017,-_DT*.013),lod+1).xy-.5)*.45;
-        float3 N=normalize(float3(n.x,-1.,n.y)); float ci=saturate(dot(-rd,N)); float si=1.333*sqrt(saturate(1-ci*ci)); float window=1-smoothstep(.86,1.05,si);
-        float3 T=normalize(refract(rd,N,1.333)+1e-5); float sun=pow(saturate(dot(T,_WaterSun)),160); float3 sky=lerp(float3(.12,.50,.66),float3(.62,.92,.95),saturate(T.y))*1.15+sun*float3(1,.97,.85)*14; float3 refl=waterColor(reflect(rd,N))*.9;
+        float t=(_WaterSurf-ro.y)/rd.y; if(rd.y<.012||t<0) return col; float2 p=(ro+rd*t).xz; float2 n=0; 
+        // slope of a sum of directional waves, domain warped so that no lattice is visible; short waves fade with distance
+        float2 q=p+(N2L(p*.011,0).xy-.5)*9; float lod=log2(1+t*.10); float k=.32,am=.085,an=.7;
+        for(int j=0;j<9;j++){ float2 d=float2(cos(an),sin(an)); float ph=dot(q,d)*k+_DT*sqrt(9.8*k)*.8+j*1.7; float e=exp(sin(ph)-1); n+=d*(e*cos(ph))*am*2.2/(1+pow(t*k*.030,2)); an+=2.399; k*=1.42; am*=.93; }
+        n+=(N2L(p*.16-_DT*.02,lod+1).xy-.5)*.22;
+        float3 N=normalize(float3(n.x,-1.,n.y)); float ci=saturate(dot(-rd,N)); float si=1.333*sqrt(saturate(1-ci*ci)); float window=1-smoothstep(.80,1.14,si);
+        float3 T=normalize(refract(rd,N,1.333)+1e-5); float sun=pow(saturate(dot(T,_WaterSun)),160); float3 sky=lerp(float3(.05,.30,.42),float3(.24,.66,.74),saturate(T.y*1.1))+sun*float3(1,.97,.85)*11; float3 refl=waterColor(reflect(rd,N))*.9;
         float3 s=lerp(refl,sky,window)*_WaterLight; s+=caustL(p*.8,lod*.7)*float3(.25,.62,.62)*.35*_WaterLight; return lerp(col,s,exp(-t*.020));
     }
     float4 FragTrans(Varyings i):SV_Target { float2 uv=FxUV(i); float raw=FxRawDepth(uv); if(FxIsSky(raw)) return 0; float3 T=waterTrans(FxDistance(uv,raw)); return float4(lerp(1,T,_FxAmount),1); }

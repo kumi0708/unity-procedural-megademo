@@ -16,13 +16,17 @@ uint MDInstance(){
     return (uint)_InstanceBase;
 #endif
 }
-void MDVertex(inout AttributesMesh v, float t);
+// HDRP carries float2 texture coordinates only. The two float4 streams travel as uv0.xy/uv2 and uv1.xy/uv3.
+struct MDVert { float3 positionOS; float3 normalOS; float4 tangentOS; float4 uv0; float4 uv1; float4 color; };
+void MDVertex(inout MDVert v, float t);
 void MDSurface(MDIn i, inout MDOut o);
 #define HAVE_MESH_MODIFICATION
 AttributesMesh ApplyMeshModification(AttributesMesh v, float3 timeParameters)
 {
     // HDRP calls this twice in the motion vector pass: with _TimeParameters and _LastTimeParameters.
-    MDVertex(v, timeParameters.x == _TimeParameters.x ? _DT : _DTP);
+    MDVert m; m.positionOS=v.positionOS; m.normalOS=v.normalOS; m.tangentOS=v.tangentOS; m.uv0=float4(v.uv0,v.uv2); m.uv1=float4(v.uv1,v.uv3); m.color=v.color;
+    MDVertex(m, timeParameters.x == _TimeParameters.x ? _DT : _DTP);
+    v.positionOS=m.positionOS; v.normalOS=m.normalOS; v.tangentOS=m.tangentOS; v.uv0=m.uv0.xy; v.uv2=m.uv0.zw; v.uv1=m.uv1.xy; v.uv3=m.uv1.zw; v.color=m.color;
     return v;
 }
 // Perturb a normal by an analytic height difference (Mikkelsen, surface gradient in screen space).
@@ -34,7 +38,7 @@ float3 MDBump(float3 P, float3 N, float h, float k)
 void GetSurfaceAndBuiltinData(FragInputs input, float3 V, inout PositionInputs posInput, out SurfaceData s, out BuiltinData b)
 {
     MDIn i; i.P=GetAbsolutePositionWS(input.positionRWS); i.V=V; i.N=normalize(input.tangentToWorld[2]); i.T=float4(input.tangentToWorld[0],1);
-    i.uv0=input.texCoord0; i.uv1=input.texCoord1; i.color=input.color; i.dist=length(input.positionRWS); i.px=input.positionSS.xy;
+    i.uv0=float4(input.texCoord0.xy,input.texCoord2.xy); i.uv1=float4(input.texCoord1.xy,input.texCoord3.xy); i.color=input.color; i.dist=length(input.positionRWS); i.px=input.positionSS.xy;
 #ifdef MD_DOUBLESIDED
     if(dot(i.N,V)<0) i.N=-i.N;
 #endif

@@ -1,7 +1,7 @@
 #include "Underwater.hlsl"
 struct FishData { float4 p; float4 f; float4 q; };
 StructuredBuffer<FishData> _FishBuf;
-void MDVertex(inout AttributesMesh v,float t)
+void MDVertex(inout MDVert v,float t)
 {
     FishData d=_FishBuf[MDInstance()]; float3 f=d.f.xyz, r=normalize(cross(float3(0,1,0),f)+float3(1e-4,0,0)), u=cross(f,r);
     float3 q=v.positionOS, n=v.normalOS; float seed=abs(d.q.w); float bank=.35*sin(d.f.w+t*.7); 
@@ -18,5 +18,5 @@ void MDSurface(MDIn i,inout MDOut o)
     float sc=.88+.12*sin(x*160)*sin(y*190+x*60); al*=sc; al=lerp(al,float3(.55,.45,.12),smoothstep(.014,.0,abs(y-.030))*.6*(small?1:.35));
     float eye=length(float2(x-.36,(y-.028)*1.0)); al=eye<.022?float3(.01,.01,.012):al; if(eye<.032&&eye>=.022) al=float3(.6,.6,.5);
     o.albedo=al; o.metallic=.55*(1-back)*step(-.42,x); o.smoothness=.68; 
-    float fr=pow(1-saturate(dot(o.normal,i.V)),3); float3 R=reflect(-i.V,o.normal); o.emissive=al*waterColor(o.normal)*1.2+waterColor(R)*(.18+.6*fr)*(1-.6*back)+pow(saturate(dot(R,_WaterSun)),24)*float3(.5,.9,.95)*.7*_WaterLight*(1-back);
+    float fr=pow(1-saturate(dot(o.normal,i.V)),3); float3 R=reflect(-i.V,o.normal); o.emissive=al*(waterColor(o.normal)*2.2+float3(.02,.11,.14)*_WaterLight)+waterColor(R)*(.30+.7*fr)*(1-.6*back)+pow(saturate(dot(R,_WaterSun)),14)*float3(.6,.95,.98)*1.5*_WaterLight*(1-back);
 }
