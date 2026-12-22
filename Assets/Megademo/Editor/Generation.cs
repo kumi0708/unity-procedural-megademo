@@ -22,7 +22,7 @@ namespace Megademo.Editor
             new LitDef { name = "Car", include = "Car.hlsl", cull = "Back" },
             new LitDef { name = "Monolith", include = "Monolith.hlsl", cull = "Back" },
             new LitDef { name = "Debris", include = "Debris.hlsl", cull = "Back" },
-            new LitDef { name = "Ship", include = "Ship.hlsl", cull = "Back" },
+            new LitDef { name = "Ship", include = "Ship.hlsl", cull = "Off", defines = "#define MD_CLIP" },
         };
 
         public static void GenerateAll()

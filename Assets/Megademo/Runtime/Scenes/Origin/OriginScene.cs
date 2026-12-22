@@ -35,7 +35,7 @@ namespace Megademo
             if (t < 12.5f)
             {
                 float grow = M.Smooth(3.2f, 9.5f, t) * .999f, spark = M.Smooth(.3f, 1.6f, t) * (1 - .72f * M.Smooth(5, 9, t)); float fade = Mathf.Lerp(.55f, 1, M.Smooth(3, 7, t)) * M.Smooth(1.0f, 2.2f, t);
-                foreach (var m in new[] { stars, back }) { m.SetFloat("_Grow", grow); m.SetFloat("_Fade", fade); m.SetFloat("_Tilt", -.16f); m.SetVector("_GalaxyC", Vector3.zero); } stars.SetFloat("_Burst", Mathf.Max(0, t - 1.0f) * .95f); back.SetFloat("_StarBg", M.Smooth(2.5f, 8, t) * .75f); back.SetFloat("_Spark", spark);
+                foreach (var m in new[] { stars, back }) { m.SetFloat("_Grow", grow); m.SetFloat("_Fade", fade); m.SetFloat("_Tilt", -.16f); m.SetVector("_GalaxyC", Vector3.zero); } stars.SetFloat("_Burst", Mathf.Max(0, t - 1.0f) * .95f); if (ctx.debug.generationMode && ctx.debug.generation < .75f) { back.SetFloat("_Fade", 0); spark = 0; } back.SetFloat("_StarBg", M.Smooth(2.5f, 8, t) * .75f); back.SetFloat("_Spark", spark);
                 ctx.fx.world.Add(galaxy); Gpu.DrawSprites(stars, ctx.quality.stars, new Bounds(Vector3.zero, Vector3.one * 90)); stats.particles = ctx.quality.stars; l.bloom = .30f; l.exposure = .25f; float f = M.Smooth(12.12f, 12.5f, t); l.flash = M.C(1.0f, .72f, .42f) * 1.2f; l.flashAmount = f; if (t < .5f) { l.flash = Color.black; l.flashAmount = 1 - M.Smooth(0, .5f, t); }
             }
             else if (t < 17.3f)

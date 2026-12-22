@@ -4,12 +4,14 @@ StructuredBuffer<ShipData> _Ships; float _ShipZ,_ShipZP,_ShipFade; float3 _KeyDi
 float3 shipPos(ShipData s,float t,float z){ float k=s.b.x*MD_TAU; float3 p=s.a.xyz; p.x+=sin(t*.33+k)*4*(.4+s.b.y); p.y+=cos(t*.27+k*1.7)*2.6*(.4+s.b.z); p.z+=z+sin(t*.21+k*.7)*7+(s.b.w-.35)*(t-145)*5.5; return p; }
 void MDVertex(inout MDVert v,float t)
 {
-    ShipData s=_Ships[MDInstance()]; float z=t==_DT?_ShipZ:_ShipZP; float3 p=shipPos(s,t,z), d=shipPos(s,t+.2,z)-shipPos(s,t-.2,z); float bank=-clamp(d.x*1.4,-.55,.55)+.05*sin(t+s.b.x*9), yaw=clamp(d.x*.45,-.3,.3), pit=-clamp(d.y*.5,-.3,.3);
+    v.color=float4(v.positionOS,1); ShipData s=_Ships[MDInstance()]; float z=t==_DT?_ShipZ:_ShipZP; float3 p=shipPos(s,t,z), d=shipPos(s,t+.2,z)-shipPos(s,t-.2,z); float bank=-clamp(d.x*1.4,-.55,.55)+.05*sin(t+s.b.x*9), yaw=clamp(d.x*.45,-.3,.3), pit=-clamp(d.y*.5,-.3,.3);
     float3 q=v.positionOS*s.a.w, n=v.normalOS; q.xy=mul(mdR(bank),q.xy); n.xy=mul(mdR(bank),n.xy); q.yz=mul(mdR(pit),q.yz); n.yz=mul(mdR(pit),n.yz); q.xz=mul(mdR(-yaw),q.xz); n.xz=mul(mdR(-yaw),n.xz); v.uv1=float4(v.uv1.x,v.uv1.y,s.b.x,s.a.w); v.positionOS=p+q; v.normalOS=n; v.tangentOS=float4(1,0,0,1);
 }
 float3 spaceEnv(float3 d){ float3 c=lerp(float3(.014,.012,.030),float3(.030,.055,.085),saturate(d.y*.5+.5)); c+=float3(.50,.20,.30)*pow(saturate(dot(d,normalize(float3(-.75,.15,.55)))),3)*.5; c+=float3(.10,.42,.60)*pow(saturate(dot(d,normalize(float3(.85,.25,.2)))),4)*.55; return c; }
 void MDSurface(MDIn i,inout MDOut o)
 {
+    if(_MDGen<.25){ // cross-sections of the loft
+        float z=i.color.z*2.2, w=fwidth(z); o.clip=abs(frac(z)-.5)<max(.07,w*.6)?1:0; o.albedo=0; o.emissive=float3(.35,.95,1)*1.6*_ShipFade; return; }
     float part=i.uv1.x, sd=i.uv1.z; float2 u=i.uv0.zw; float3 R=reflect(-i.V,o.normal); float fr=.04+.96*pow(1-saturate(dot(i.V,o.normal)),5); float lod=saturate(1.4-fwidth(u.x)*1.6);
     if(part<1.5)
     { // hull: three nested panel scales, hatches, light rows

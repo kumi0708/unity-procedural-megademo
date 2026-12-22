@@ -24,6 +24,7 @@ namespace Megademo
         public ScreenFx(Transform parent)
         {
             go = new GameObject("ScreenFx"); go.transform.SetParent(parent, false);
+            Wire(CustomPassInjectionPoint.BeforeRendering, true, 100); Wire(CustomPassInjectionPoint.AfterOpaqueDepthAndNormal, false, 100);
             Add(CustomPassInjectionPoint.AfterOpaqueDepthAndNormal, early, "Megademo Early");
             Add(CustomPassInjectionPoint.BeforeTransparent, world, "Megademo World");
             Add(CustomPassInjectionPoint.BeforePostProcess, post, "Megademo Post");
@@ -34,6 +35,10 @@ namespace Megademo
             v.isGlobal = true; v.injectionPoint = p;
             v.customPasses.Add(new FxPass { list = list, name = name, targetColorBuffer = CustomPass.TargetBuffer.Camera, targetDepthBuffer = CustomPass.TargetBuffer.Camera, clearFlags = ClearFlag.None });
         }
+        /// Debug view: the rasteriser itself draws the opaque geometry as lines between the two injection points.
+        public static bool Wireframe;
+        void Wire(CustomPassInjectionPoint p, bool on, float priority) { var v = go.AddComponent<CustomPassVolume>(); v.isGlobal = true; v.injectionPoint = p; v.priority = priority; v.customPasses.Add(new WirePass { on = on, name = on ? "Wireframe on" : "Wireframe off", targetColorBuffer = CustomPass.TargetBuffer.None, targetDepthBuffer = CustomPass.TargetBuffer.None, clearFlags = ClearFlag.None }); }
+        sealed class WirePass : CustomPass { public bool on; protected override void Execute(CustomPassContext c) { if (Wireframe) c.cmd.SetWireframe(on); } }
         public void Clear() { early.Clear(); world.Clear(); post.Clear(); }
         public void Dispose() { Clear(); if (go) Object.Destroy(go); }
 

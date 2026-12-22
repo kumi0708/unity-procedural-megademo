@@ -8,13 +8,16 @@ void bodyPose(uint b,float tau,float lift,out float3 p,out float4 q)
     if(tau<0){ p=_Rest[b*2].xyz; q=float4(0,0,0,1); } else { float x=min(tau*30,_PoseFrames-1.001); uint f=(uint)x; float u=x-f; uint i=(f*_PoseBodies+b)*2, j=i+_PoseBodies*2; p=lerp(_Poses[i].xyz,_Poses[j].xyz,u); q=normalize(lerp(_Poses[i+1],_Poses[j+1],u)); }
     float h=mdH1(b*3u+1u), k=mdH1(b*3u+2u); float l=max(lift*1.35-h*.35,0); if(l>0){ float e=l*l; float a=k*MD_TAU+e*2.2; p+=float3(cos(a)*e*(4+9*h),e*(26+58*k),sin(a)*e*(4+9*h)); float3 ax=normalize(mdH3(b+91u)-.5); float an=e*(2+4*h); q=qmul(float4(ax*sin(an*.5),cos(an*.5)),q); }
 }
+// Generation view: 0 solid, 1 Voronoi cells, 2 separated fragments, 3 the solved motion. 9 = the film.
+int monoStage(){ return _MDGen>=1?9:(int)floor(_MDGen*4); }
 void MDVertex(inout MDVert v,float t)
 {
-    uint b=(uint)(v.uv1.y+.5); float3 p; float4 q; bool cur=t==_DT; bodyPose(b,cur?_Tau:_TauP,cur?_Lift:_LiftP,p,q); float lk=saturate((_Lift*1.35-mdH1(b*3u+1u)*.35)); float s=1-.72*smoothstep(.45,1.1,lk);
+    uint b=(uint)(v.uv1.y+.5); float3 p; float4 q; bool cur=t==_DT; bodyPose(b,cur?_Tau:_TauP,cur?_Lift:_LiftP,p,q); if(monoStage()==2){ float k=smoothstep(0,.8,frac(_MDGen*4)); p+=float3(p.x*1.6,(p.y-21)*.22+4,p.z*1.6)*k; } float lk=saturate((_Lift*1.35-mdH1(b*3u+1u)*.35)); float s=1-.72*smoothstep(.45,1.1,lk);
     float3 tr=(_Tau<0?1:0)*_Crack*.05*(mdH3(b*7u+(uint)(t*24))-.5); v.uv1.z=mdH1(b*11u+5u); v.uv1.w=lk; v.positionOS=_MonoBase+p+tr+qrot(q,v.positionOS*s); v.normalOS=qrot(q,v.normalOS); v.tangentOS=float4(qrot(q,float3(0,1,0)),1);
 }
 void MDSurface(MDIn i,inout MDOut o)
 {
+    int st=monoStage(); if(st<3){ float lit=.30+.70*saturate(dot(i.N,normalize(float3(.55,.6,-.6)))); float ew=.05+fwidth(i.uv0.w); float ed=1-smoothstep(ew*.4,ew,i.uv0.w); o.albedo=0; o.smoothness=.1; o.metallic=0; o.emissive=st==0?float3(.34,.38,.42)*lit:mdHue(i.uv1.z)*float3(.42,.42,.46)*lit+ed*float3(.8,.95,1)*.8; return; }
     float3 r=i.uv0.xyz; float n=N3(r*.11).x, f=N3(r*.55).y, g=N3(r*1.9).z; float lk=i.uv1.w; bool inner=i.uv1.x>1.5; float edge=i.uv0.w; float pulse=.7+.3*sin(_DT*MD_TAU*1.6-r.y*.18);
     float3 hot=lerp(float3(.30,.72,1.0),float3(1.0,.62,.28),.25+.5*n); float3 R=reflect(-i.V,o.normal);
     if(!inner)

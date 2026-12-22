@@ -19,6 +19,8 @@ Shader "Hidden/Megademo/Beyond"
     {
         float2 uv=FxUV(i); float3 rd=FxRay(uv), ro=_WorldSpaceCameraPos; if(_FracFade<=0) return 0; float t=.05+.25*mdIGN(i.positionCS.xy), px=.9/_FxSize.y; float3 tr; bool hit=false; float glow=0; int n=0; const float far=170; float d=0;
         [loop] for(;n<(int)_Steps;n++){ float3 p=ro+rd*t; d=fractalMap(p,px*t*1.5,tr); glow+=exp(-tr.x*9)*min(d,1.)*exp(-t*.03); if(d<px*t){ hit=true; break; } t+=d; if(t>far) break; } if(!hit&&t<far&&d<px*t*8) hit=true;
+        if(_MDGen<.75){ // generation view: how many times the distance field was evaluated, with depth contours
+            float q=n/_Steps; float3 heat=saturate(float3(1.6*q,1.5*q*(1.4-q),.35+.5*q-1.1*q*q)); float c=smoothstep(.10,.0,abs(frac(t*.25)-.5)-.0)*exp(-t*.02); return float4(heat*.75*(hit?1:.5)+c*float3(.3,.8,1)*.5,hit?t:-1); }
         float3 fogc=float3(.030,.055,.095)+float3(1.0,.52,.24)*.35*pow(saturate(dot(rd,normalize(_LightP-ro))),7); float3 L=0; float3 gl=lerp(float3(.20,.60,1.0),float3(1.0,.46,.18),.5+.5*sin(t*.045+_FracT*.4))*min(glow*.010,.10)*_FracFade;
         if(hit)
         {

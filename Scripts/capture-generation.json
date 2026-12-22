@@ -1,0 +1,188 @@
+{
+ "width": 1280,
+ "height": 720,
+ "settle": 30,
+ "output": "Reports/Captures/gen-player",
+ "shots": [
+  {
+   "name": "Origin_g1",
+   "time": 10,
+   "camera": "cinematic",
+   "gen": 0.15
+  },
+  {
+   "name": "Origin_g2",
+   "time": 10,
+   "camera": "cinematic",
+   "gen": 0.4
+  },
+  {
+   "name": "Origin_g3",
+   "time": 10,
+   "camera": "cinematic",
+   "gen": 0.65
+  },
+  {
+   "name": "Origin_g4",
+   "time": 10,
+   "camera": "cinematic",
+   "gen": 0.9
+  },
+  {
+   "name": "Genesis_g1",
+   "time": 36,
+   "camera": "cinematic",
+   "gen": 0.15
+  },
+  {
+   "name": "Genesis_g2",
+   "time": 36,
+   "camera": "cinematic",
+   "gen": 0.4
+  },
+  {
+   "name": "Genesis_g3",
+   "time": 36,
+   "camera": "cinematic",
+   "gen": 0.65
+  },
+  {
+   "name": "Genesis_g4",
+   "time": 36,
+   "camera": "cinematic",
+   "gen": 0.9
+  },
+  {
+   "name": "Life_g1",
+   "time": 64,
+   "camera": "side",
+   "gen": 0.086
+  },
+  {
+   "name": "Life_g2",
+   "time": 64,
+   "camera": "side",
+   "gen": 0.229
+  },
+  {
+   "name": "Life_g3",
+   "time": 64,
+   "camera": "side",
+   "gen": 0.371
+  },
+  {
+   "name": "Life_g4",
+   "time": 64,
+   "camera": "side",
+   "gen": 0.514
+  },
+  {
+   "name": "Life_g5",
+   "time": 64,
+   "camera": "side",
+   "gen": 0.657
+  },
+  {
+   "name": "Life_g6",
+   "time": 64,
+   "camera": "side",
+   "gen": 0.8
+  },
+  {
+   "name": "Life_g7",
+   "time": 64,
+   "camera": "side",
+   "gen": 0.943
+  },
+  {
+   "name": "Civ_g1",
+   "time": 95,
+   "camera": "free1",
+   "gen": 0.12
+  },
+  {
+   "name": "Civ_g2",
+   "time": 95,
+   "camera": "free1",
+   "gen": 0.32
+  },
+  {
+   "name": "Civ_g3",
+   "time": 95,
+   "camera": "free1",
+   "gen": 0.52
+  },
+  {
+   "name": "Civ_g4",
+   "time": 95,
+   "camera": "free1",
+   "gen": 0.72
+  },
+  {
+   "name": "Civ_g5",
+   "time": 95,
+   "camera": "free1",
+   "gen": 0.92
+  },
+  {
+   "name": "Collapse_g1",
+   "time": 118,
+   "camera": "cinematic",
+   "gen": 0.15
+  },
+  {
+   "name": "Collapse_g2",
+   "time": 118,
+   "camera": "cinematic",
+   "gen": 0.4
+  },
+  {
+   "name": "Collapse_g3",
+   "time": 118,
+   "camera": "cinematic",
+   "gen": 0.65
+  },
+  {
+   "name": "Collapse_g4",
+   "time": 118,
+   "camera": "cinematic",
+   "gen": 0.9
+  },
+  {
+   "name": "Beyond_g1",
+   "time": 150,
+   "camera": "cinematic",
+   "gen": 0.15
+  },
+  {
+   "name": "Beyond_g2",
+   "time": 150,
+   "camera": "cinematic",
+   "gen": 0.4
+  },
+  {
+   "name": "Beyond_g3",
+   "time": 150,
+   "camera": "cinematic",
+   "gen": 0.65
+  },
+  {
+   "name": "Beyond_g4",
+   "time": 150,
+   "camera": "cinematic",
+   "gen": 0.9
+  },
+  {
+   "name": "Life_normals",
+   "time": 64,
+   "camera": "side",
+   "debug": 1
+  },
+  {
+   "name": "Life_wire",
+   "time": 64,
+   "camera": "side",
+   "debug": 5
+  }
+ ]
+}

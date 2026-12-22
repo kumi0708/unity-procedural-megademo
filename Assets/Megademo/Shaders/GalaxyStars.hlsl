@@ -13,6 +13,6 @@ void MDSprite(uint id,out float3 P,out float r,out float3 c,out float4 e)
     // birth: every star leaves the first light along an expanding shell and settles into the disc
     float bt=.55*k.z*k.z; float gr=saturate((_Grow-bt)/(1.0-bt)); float eo=1-pow(1-gr,3); float swirl=(1-eo)*(3.5+2*h.y); p.xz=mul(mdR(swirl),p.xz); float3 dir=normalize(p+float3(g1,g2,g3)*.6); p=lerp(dir*_Burst*(.03+1.35*k.z*sqrt(k.z)),p,eo);
     p.y*=exp2(_PrevB*2.6*smoothstep(2,6,rr)); float ct,st; sincos(_Tilt,st,ct); p=float3(p.x,p.y*ct-p.z*st,p.y*st+p.z*ct); P=p+_GalaxyC;
-    c=temp>1.5?float3(1.0,.34,.46):lerp(float3(1.0,.62,.30),float3(.46,.68,1.0),saturate(temp)); c*=bright*_Fade*(1.05+1.4*exp(-rr*.35))*lerp(.10,.55,gr); float l=length(P-_WorldSpaceCameraPos); c*=smoothstep(.15,.9,l); r=.010+.018*k.y*k.y+(temp>1.5?.05:0); r*=1.0; c*=lerp(1.8,1,gr);
+    c=temp>1.5?float3(1.0,.34,.46):lerp(float3(1.0,.62,.30),float3(.46,.68,1.0),saturate(temp)); c*=bright*_Fade*(1.05+1.4*exp(-rr*.35))*lerp(.10,.55,gr); float l=length(P-_WorldSpaceCameraPos); c*=smoothstep(.15,.9,l); r=.010+.018*k.y*k.y+(temp>1.5?.05:0); r*=1.0; c*=lerp(1.8,1,gr); if(gen<3) c=float3(.30,.36,.42)*.55*_Fade; // before the emission step every star is an equal, unlit sample
 }
 float4 MDShade(float2 q,float3 c,float4 e){ float d=dot(q,q); return float4(c*exp(-d*3.2)*saturate((1-d)*4),0); }

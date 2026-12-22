@@ -7,7 +7,7 @@ Shader "Megademo/Ship"
     #pragma only_renderers d3d11
     #pragma multi_compile_instancing
     #pragma instancing_options procedural:MDInstanceSetup
-    
+    #define MD_CLIP
     #define _DISABLE_DECALS
     #define ATTRIBUTES_NEED_TEXCOORD2
     #define ATTRIBUTES_NEED_TEXCOORD3
@@ -23,7 +23,7 @@ Shader "Megademo/Ship"
         Tags { "RenderPipeline"="HDRenderPipeline" "RenderType"="HDLitShader" "Queue"="Geometry+0" }
         Pass
         {
-            Name "GBuffer" Tags { "LightMode"="GBuffer" } Cull Back ZTest LEqual
+            Name "GBuffer" Tags { "LightMode"="GBuffer" } Cull Off ZTest LEqual
             Stencil { WriteMask 11 Ref 10 Comp Always Pass Replace }
             HLSLPROGRAM
             #define SHADERPASS SHADERPASS_GBUFFER
@@ -40,7 +40,7 @@ Shader "Megademo/Ship"
         }
         Pass
         {
-            Name "ShadowCaster" Tags { "LightMode"="ShadowCaster" } Cull Back ZClip [_ZClip] ZWrite On ZTest LEqual ColorMask 0
+            Name "ShadowCaster" Tags { "LightMode"="ShadowCaster" } Cull Off ZClip [_ZClip] ZWrite On ZTest LEqual ColorMask 0
             HLSLPROGRAM
             #define SHADERPASS SHADERPASS_SHADOWS
             #include "Packages/com.unity.render-pipelines.high-definition/Runtime/Material/Material.hlsl"
@@ -56,7 +56,7 @@ Shader "Megademo/Ship"
         }
         Pass
         {
-            Name "DepthOnly" Tags { "LightMode"="DepthOnly" } Cull Back ZWrite On
+            Name "DepthOnly" Tags { "LightMode"="DepthOnly" } Cull Off ZWrite On
             Stencil { WriteMask 8 Ref 8 Comp Always Pass Replace }
             HLSLPROGRAM
             #pragma multi_compile _ WRITE_NORMAL_BUFFER
@@ -74,7 +74,7 @@ Shader "Megademo/Ship"
         }
         Pass
         {
-            Name "MotionVectors" Tags { "LightMode"="MotionVectors" } Cull Back ZWrite On
+            Name "MotionVectors" Tags { "LightMode"="MotionVectors" } Cull Off ZWrite On
             Stencil { WriteMask 40 Ref 40 Comp Always Pass Replace }
             HLSLPROGRAM
             #pragma multi_compile _ WRITE_NORMAL_BUFFER

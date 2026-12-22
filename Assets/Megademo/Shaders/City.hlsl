@@ -1,6 +1,20 @@
 #include "CityCommon.hlsl"
 // uv1.x part: 1 facade 2 roof 3 road 4 crossing 5 plaza 6 kerb 7 sidewalk 8 structure 9 metal 10 lobby glass 11 lamp 12 blade sign 13 media wall 14 awning 15 elevated deck
-void MDVertex(inout MDVert v,float t){}
+// Generation view: 0 road graph, 1 blocks, 2 massing, 3 windows and traffic, 4 lighting. 9 = the film.
+int cityStage(){ return _MDGen>=1?9:(int)floor(_MDGen*5); }
+bool cityGround(float part){ return part>2.5&&part<7.5; }
+void MDVertex(inout MDVert v,float t)
+{
+    int st=cityStage(); if(st>2) return; float part=v.uv1.x; bool ground=cityGround(part); if(st==0&&part>4.5&&ground) v.positionOS.y-=3; if(ground) return;
+    if(st<2) v.positionOS.y=-40-.01*v.positionOS.y; else v.positionOS.y*=smoothstep(0,.6,frac(_MDGen*5));
+}
+void cityGenSurface(MDIn i,int st,inout MDOut o)
+{
+    float part=i.uv1.x; o.albedo=0; o.smoothness=.1; o.metallic=0; float3 P=i.P; float lit=.35+.65*saturate(dot(i.N,normalize(float3(.45,.8,-.35))));
+    if(part<4.5&&part>2.5){ float2 u=i.uv0.xy; float w=fwidth(u.x)+.02; float mid=part<3.5?smoothstep(.35+w,.35,abs(u.x)):1; o.emissive=float3(.05,.30,.42)*(st==0?.8:.35)+float3(.35,.95,1)*mid*(st==0?1.3:.4); return; }
+    if(part<7.5&&part>4.5){ float h=hash12(floor(P.xz/90)); o.emissive=(st==1?mdHue(.45+h*.35)*.55:float3(.05,.09,.12))*(.75+.25*step(.5,frac((P.x+P.z)*.08))); return; }
+    float2 g=abs(frac(P.xz*.5+P.y*0)-.5); float fl=smoothstep(.06+fwidth(P.y)*.3,.0,abs(frac(P.y/3.7)-.5)*3.7)*saturate(1-fwidth(P.y)*.5); o.emissive=lerp(float3(.20,.27,.34),float3(.46,.50,.52),hash11(i.uv0.w*91+2))*lit+float3(.15,.55,.70)*fl*.5*step(abs(i.N.y),.5);
+}
 float3 roomColor(float h){ return h<.62?lerp(float3(1.0,.62,.30),float3(1.0,.78,.52),frac(h*7.7)):h<.93?float3(.78,.90,1.0):h<.97?float3(.35,.75,1.0):float3(1.0,.42,.55); }
 void facade(MDIn i,inout MDOut o,bool lobby)
 {
@@ -40,7 +54,7 @@ void wetness(MDIn i,float porous,float3 base,inout MDOut o)
 }
 void MDSurface(MDIn i,inout MDOut o)
 {
-    float part=i.uv1.x; if(part<1.5){ facade(i,o,false); return; } if(part>9.5&&part<10.5){ facade(i,o,true); return; }
+    float part=i.uv1.x; int st=cityStage(); if(st<3){ cityGenSurface(i,st,o); return; } if(part<1.5){ facade(i,o,false); return; } if(part>9.5&&part<10.5){ facade(i,o,true); return; }
     float3 P=i.P; float fine=N3(P*.9).x; float mott=N3(P*.13).y; float3 lampC=float3(1.0,.66,.36);
     if(part<2.5){ float3 c=i.color.rgb*.55*(.6+.7*mott); float2 g=abs(frac(P.xz/2.4)-.5); c*=1-.25*(1-smoothstep(0,.03,.5-max(g.x,g.y)))*saturate(1-fwidth(P.x)*.6); wetness(i,.7,c,o); o.emissive+=c*cityEnv(float3(0,1,0))*1.2; return; }
     if(part<4.5||part>14.5)

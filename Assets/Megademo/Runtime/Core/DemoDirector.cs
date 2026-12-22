@@ -73,7 +73,7 @@ namespace Megademo
             if (seekSeen != ctx.clock.SeekVersion) { seekSeen = ctx.clock.SeekVersion; Active.Seek(t); cut = true; }
             double prev = cut || lastTime < 0 ? t : lastTime; lastTime = t;
             Shader.SetGlobalFloat(DT, (float)t); Shader.SetGlobalFloat(DTP, (float)prev);
-            Shader.SetGlobalInteger(Dbg, ctx.debug.view); Shader.SetGlobalFloat(Gen, ctx.debug.generationMode ? ctx.debug.generation : 1); Shader.SetGlobalFloat("_PrevA", ctx.debug.A); Shader.SetGlobalFloat("_PrevB", ctx.debug.B);
+            Shader.SetGlobalInteger(Dbg, ctx.debug.view); ScreenFx.Wireframe = ctx.debug.view == 5; Shader.SetGlobalFloat(Gen, ctx.debug.generationMode ? ctx.debug.generation : 1); Shader.SetGlobalFloat("_PrevA", ctx.debug.A); Shader.SetGlobalFloat("_PrevB", ctx.debug.B);
 
             ctx.previousTime = prev; ctx.evaluatedTime = t;
             ctx.look = Look.Default; ctx.fx.Clear();

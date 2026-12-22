@@ -49,7 +49,7 @@ void GetSurfaceAndBuiltinData(FragInputs input, float3 V, inout PositionInputs p
     clip(o.clip-.5);
 #endif
 #endif
-    if(_MDDebug>0){ o.metallic=0; o.smoothness=0; float3 c=o.normal*.5+.5; if(_MDDebug==2) c=float3(frac(i.uv0.xy),0); if(_MDDebug==3) c=mdHue(i.uv1.x*.17+.05)*(.5+.5*saturate(dot(i.N,V))); if(_MDDebug==4) c=frac(i.dist*.1)*.3+exp(-i.dist*.03)*.7; o.albedo=0; o.emissive=c*.6; }
+    if(_MDDebug>0){ o.metallic=0; o.smoothness=0; float3 c=o.normal*.5+.5; if(_MDDebug==2) c=float3(frac(i.uv0.xy),0); if(_MDDebug==3) c=mdHue(i.uv1.x*.17+.05)*(.5+.5*saturate(dot(i.N,V))); if(_MDDebug==4) c=frac(i.dist*.1)*.3+exp(-i.dist*.03)*.7; if(_MDDebug==5) c=lerp(float3(.25,.85,1),float3(1,.75,.35),frac(i.uv1.x*.37))*1.4; o.albedo=0; o.emissive=c*.6; }
     ZERO_INITIALIZE(SurfaceData,s);
     s.materialFeatures=MATERIALFEATUREFLAGS_LIT_STANDARD; if(o.coat>0) s.materialFeatures|=MATERIALFEATUREFLAGS_LIT_CLEAR_COAT;
     s.baseColor=saturate(o.albedo); s.normalWS=o.normal; s.geomNormalWS=i.N; s.tangentWS=Orthonormalize(input.tangentToWorld[0].xyz+float3(1e-5,0,0),o.normal);
