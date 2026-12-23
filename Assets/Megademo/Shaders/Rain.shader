@@ -25,7 +25,7 @@ Shader "Megademo/Rain"
                 }
                 else
                 { // splash crowns on the ground
-                    float t=_DT*2.6+h.w*9; float n=floor(t), f=t-n; float2 g=mdH3(id*7u+(uint)max(n,0)*131u).xy; float3 p=float3(g.x*box.x,.16,g.y*box.z); p.xz-=cam.xz; p.xz=p.xz-floor(p.xz/box.xz)*box.xz-box.xz*.5+cam.xz; float3 V=normalize(cam-p); float3 s=normalize(cross(float3(0,1,0),V)); float R=.03+.07*f; P=p+s*q.x*R+float3(0,1,0)*(q.y+1)*R*.55*sin(f*3.1416); float l=length(p-cam); o.c=_RainTint*.16*(1-f)*(1-smoothstep(9,17,l))*smoothstep(.8,2,l);
+                    float t=_DT*2.6+h.w*9; float n=floor(t), f=t-n; float2 g=mdH3(id*7u+(uint)max(n,0)*131u).xy; float3 p=float3(g.x*box.x,.16,g.y*box.z); p.xz-=cam.xz; p.xz=p.xz-floor(p.xz/box.xz)*box.xz-box.xz*.5+cam.xz; float3 V=normalize(cam-p); float3 s=normalize(cross(float3(0,1,0),V)); float R=.007+.016*f; P=p+s*q.x*R+float3(0,1,0)*(q.y+1)*R*.55*sin(f*3.1416); float l=length(p-cam); o.c=_RainTint*.055*(1-f)*(1-smoothstep(9,17,l))*smoothstep(.8,2,l);
                 }
                 o.c*=_RainAmount; o.q=float3(q,splash?1:0); o.pos=mul(UNITY_MATRIX_VP,float4(GetCameraRelativePositionWS(P),1)); if(!any(o.c>1e-5)) o.pos=float4(2,2,2,1); return o;
             }

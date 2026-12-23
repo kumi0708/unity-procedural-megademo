@@ -46,9 +46,9 @@ namespace Megademo
             IsApp = !Args.any; if (IsApp) { Settings = AppSettings.Load(); Settings.ApplyDisplay(); } Quality.TryParse(Args.quality, out var level); if (IsApp) level = (QualityLevel)Settings.quality;
             var cg = new GameObject("Camera"); cg.transform.SetParent(transform, false); cg.tag = "MainCamera";
             var cam = cg.AddComponent<Camera>(); cam.allowHDR = true; cg.AddComponent<AudioListener>();
-            var hd = cg.AddComponent<HDAdditionalCameraData>(); hd.antialiasing = HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing; hd.TAAQuality = HDAdditionalCameraData.TAAQualityLevel.High; hd.taaSharpenStrength = 0.35f;
+            var hd = cg.AddComponent<HDAdditionalCameraData>(); hd.antialiasing = HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing; hd.TAAQuality = HDAdditionalCameraData.TAAQualityLevel.High; hd.taaSharpenStrength = 0.35f; hd.allowDynamicResolution = true; cam.allowDynamicResolution = true;
             hd.clearColorMode = HDAdditionalCameraData.ClearColorMode.Color; hd.backgroundColorHDR = Color.black;
-            Context = new SceneContext { assets = assets, quality = Quality.Get(level), clock = Clock, camera = cam, root = transform };
+            Context = new SceneContext { assets = assets, quality = Quality.Get(level), clock = Clock, camera = cam, root = transform }; float scale = float.IsNaN(Args.scale) ? Context.quality.renderScale : Args.scale; Context.quality.renderScale = scale; Quality.ApplyScale(scale);
             Director = new DemoDirector(Context); Audio = new AudioDirector(gameObject, assets.music, Args.mute);
             Perf = new PerfMonitor(); Hud = new DemoHud(this);
             Debug.Log($"[Caps] gpu={SystemInfo.graphicsDeviceName} api={SystemInfo.graphicsDeviceType} vramMB={SystemInfo.graphicsMemorySize} compute={SystemInfo.supportsComputeShaders} instancing={SystemInfo.supportsInstancing} indirect={SystemInfo.supportsIndirectArgumentsBuffer} readback={SystemInfo.supportsAsyncGPUReadback} rayTracing={SystemInfo.supportsRayTracing}");

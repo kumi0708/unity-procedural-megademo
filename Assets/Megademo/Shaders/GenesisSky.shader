@@ -43,6 +43,15 @@ Shader "Hidden/Megademo/GenesisSky"
         float cr=saturate((h0/AMP-.17)*3.6); float4 fn=N2L(p.xz*.045+_DT*.004,log2(1+t*.02)), f2=N2L(p.xz*.21-_DT*.006,log2(1+t*.08)); float foam=smoothstep(.62,1.0,cr+fn.x*.55+f2.w*.35-.28)*nf; float sh=smoothstep(1.5,.1,depth)*smoothstep(.55,.95,.5+.5*sin(depth*5+_DT*1.1+fn.x*9)); sh=max(sh,smoothstep(.30,.03,depth))*nf; foam=max(foam,sh*smoothstep(.30,.65,f2.x*.6+fn.w*.55))*_FoamAmount; float3 fc=(skyBase(float3(0,.8,.6))*1.0+float3(1.0,.70,.45)*saturate(dot(N,_SkySun)+.15)*.9); col=lerp(col,fc*.85,saturate(foam)*.88);
         float3 fe=exp(-fogOD(ro.y,0,t)*_FogBoost*float3(.82,1,1.25)); col=col*fe+fogColor(rd)*(1-fe); return float4(col,1);
     }
+    // ---- light shafts: the bright sky around the sun, smeared away from it wherever something stands in front ---------------
+    float2 sunUV(out float w){ float4 c=mul(UNITY_MATRIX_VP,float4(_SkySun*1000,1)); w=c.w; c.xy/=max(abs(c.w),1e-4); return float2(c.x*.5+.5,_ProjectionParams.x<0?.5+.5*c.y:.5-.5*c.y); }
+    float4 FragRays(Varyings i):SV_Target
+    {
+        float2 uv=FxUV(i); float w; float2 s=sunUV(w); if(w<=0) return 0; float2 asp=float2(_ScreenSize.x/_ScreenSize.y,1); float2 d=s-uv; float L=length(d*asp); float fall=exp(-L*2.1); if(fall<.02) return 0; const int N=28; float j=mdIGN(i.positionCS.xy+5.588238*(_TaaFrameInfo.z%8)); float a=0,ws=0; float reach=min(1,.75/max(L,.01));
+        for(int k=0;k<N;k++){ float t=(k+j)/N; float2 q=uv+d*t*reach; float wt=1-t*.55; ws+=wt; if(any(q<0)||any(q>1)) { a+=wt*.35; continue; } float r=FxRawDepth(q); a+=wt*(FxIsSky(r)?1:saturate((FxDistance(q,r)-700)/2600)*.6); }
+        a/=ws; float dist=FxDistance(uv,FxRawDepth(uv)); float body=1-exp(-min(dist,1400)*.0035); float3 c=lerp(float3(1,.86,.66),float3(1,.62,.32),_SkyWarm); return float4(c*a*a*fall*body*.85,1);
+    }
+    float4 FragRaysAdd(Varyings i):SV_Target { return float4(FxSample(FxUV(i)).rgb,0); }
     ENDHLSL
     SubShader
     {
@@ -64,6 +73,12 @@ Shader "Hidden/Megademo/GenesisSky"
         ENDHLSL }
         Pass { Name "Sea" HLSLPROGRAM
         #pragma fragment FragSea
+        ENDHLSL }
+        Pass { Name "Rays" HLSLPROGRAM
+        #pragma fragment FragRays
+        ENDHLSL }
+        Pass { Name "RaysAdd" Blend One One, Zero One HLSLPROGRAM
+        #pragma fragment FragRaysAdd
         ENDHLSL }
     }
 }

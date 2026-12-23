@@ -22,6 +22,9 @@ Beyond the Editor  ―  形も、光も、音も、すべてコードから
   ← / →            5 秒戻る / 進む   Space   一時停止
   1 - 7             章へ移動          F       再生速度
   R                 その場で自由視点  T / G   技術情報 / 生成過程
+  I                 アプリ情報 (ビルド環境、実行環境、構成)
+
+左上の FPS 表示は「設定」で消せます。
 
 ゲームパッドにも対応しています。画質・音量・言語・点滅を弱める設定は「設定」から変えられます。
 動きが重いときは、設定で画質を「中」か「低」にしてください。
@@ -34,4 +37,4 @@ Beyond the Editor  ―  形も、光も、音も、すべてコードから
 English
 Double-click BeyondTheEditor.exe. Watch the 3-minute film, or choose "Explore freely" to fly through 11 places.
 WASD move, Q/E down/up, drag to look, wheel changes speed, Shift boosts, Space freezes time, R returns to the film,
-P takes a photo, H hides the interface, Esc opens the menu. Language, quality and reduced flashing are in Settings.
+P takes a photo, H hides the interface, I opens app info, Esc opens the menu. Language, quality and reduced flashing are in Settings.

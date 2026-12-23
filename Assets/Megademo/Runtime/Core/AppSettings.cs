@@ -8,7 +8,7 @@ namespace Megademo
     [Serializable]
     public sealed class AppSettings
     {
-        public int quality = 2, width, height, fps; public bool fullscreen = true, vsync = true, invertY, captions = true, reduceFlashes;
+        public int quality = 2, width, height, fps; public bool fullscreen = true, vsync = true, invertY, captions = true, reduceFlashes, showFps = true;
         public float volume = .8f, sensitivity = 1, uiScale = 1; public string language = "";
         public static readonly int[] FpsCaps = { 0, 30, 60, 120 };
         static string PathName => Path.Combine(Application.persistentDataPath, "settings.json");

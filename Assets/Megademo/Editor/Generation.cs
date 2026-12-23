@@ -20,6 +20,7 @@ namespace Megademo.Editor
             new LitDef { name = "Undergrowth", include = "Undergrowth.hlsl", cull = "Off", defines = "#define MD_DOUBLESIDED" },
             new LitDef { name = "City", include = "City.hlsl", cull = "Back" },
             new LitDef { name = "Car", include = "Car.hlsl", cull = "Back" },
+            new LitDef { name = "Walker", include = "Walker.hlsl", cull = "Back" },
             new LitDef { name = "Monolith", include = "Monolith.hlsl", cull = "Back" },
             new LitDef { name = "Debris", include = "Debris.hlsl", cull = "Back" },
             new LitDef { name = "Ship", include = "Ship.hlsl", cull = "Off", defines = "#define MD_CLIP" },
@@ -31,6 +32,7 @@ namespace Megademo.Editor
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GenerateAudio();
             WriteCommit();
+            Setup.ApplyHdrp(AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.HighDefinition.HDRenderPipelineAsset>(Setup.HdrpPath));
             Setup.CreateLibrary();
             Validation.ValidateGeneratedAssets();
             Debug.Log("[Generate] complete");

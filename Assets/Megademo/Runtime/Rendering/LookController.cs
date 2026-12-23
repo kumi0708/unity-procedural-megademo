@@ -35,12 +35,13 @@ namespace Megademo
             ca = profile.Add<ChromaticAberration>(false); ca.intensity.overrideState = true; ca.quality.Override((int)ScalableSettingLevelParameter.Level.Low);
             grain = profile.Add<FilmGrain>(false); grain.type.Override(FilmGrainLookup.Thin1); grain.intensity.overrideState = true; grain.response.Override(0.8f);
             wb = profile.Add<WhiteBalance>(false); wb.temperature.overrideState = true;
+            var contact = profile.Add<ContactShadows>(true); contact.enable.value = q.level >= QualityLevel.Medium; contact.length.value = .12f; contact.maxDistance.value = 60; contact.fadeDistance.value = 20; contact.opacity.value = .85f; contact.quality.Override((int)ScalableSettingLevelParameter.Level.Medium);
             indirect = profile.Add<IndirectLightingController>(false); indirect.indirectDiffuseLightingMultiplier.overrideState = true;
 
             var sg = new GameObject("Sun"); sg.transform.SetParent(root, false);
             sun = sg.AddComponent<Light>(); sun.type = LightType.Directional; sunData = sg.AddComponent<HDAdditionalLightData>();
             sun.lightUnit = LightUnit.Lux; sunData.EnableShadows(true); sunData.SetShadowResolutionOverride(true); sunData.SetShadowResolution(q.shadowResolution);
-            sunData.angularDiameter = 0.6f; sunData.interactsWithSky = false; sunData.affectsVolumetric = true;
+            sunData.angularDiameter = 0.6f; sunData.interactsWithSky = false; sunData.useContactShadow.useOverride = true; sunData.useContactShadow.@override = q.level >= QualityLevel.Medium; sunData.affectsVolumetric = true;
         }
 
         static void Set<T>(VolumeParameter<T> p, T v) { p.overrideState = true; p.value = v; }

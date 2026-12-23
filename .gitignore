@@ -19,3 +19,5 @@
 # written by every build
 Assets/StreamingAssets/commit.txt
 Assets/StreamingAssets/commit.txt.meta
+Assets/StreamingAssets/buildinfo.json
+Assets/StreamingAssets/buildinfo.json.meta

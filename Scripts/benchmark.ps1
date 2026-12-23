@@ -1,11 +1,11 @@
 ﻿# Uncapped Release benchmark: warm-up, then N full 180 s runs. Results: Reports/Benchmark/run*.{json,csv} and summary.json
-param([string]$ProjectPath,[string]$ReportDir,[int]$TimeoutSec=0,[string]$Quality='High',[int]$Runs=3,[int]$Warmup=30,[int]$Duration=180,[string]$Scene,[int]$Width=1920,[int]$Height=1080,[string]$Name='run')
+param([string]$ProjectPath,[string]$ReportDir,[int]$TimeoutSec=0,[string]$Quality='High',[int]$Runs=3,[int]$Warmup=30,[int]$Duration=180,[string]$Scene,[int]$Width=1920,[int]$Height=1080,[string]$Name='run',[double]$Scale=0)
 . "$PSScriptRoot/common.ps1"; . "$PSScriptRoot/player.ps1"
 $os=Get-CimInstance Win32_OperatingSystem; $free=[math]::Round($os.FreePhysicalMemory/1MB,2)
 $vram = if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) { (& nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv,noheader | Out-String).Trim() } else { 'N/A' }
 $rows=@()
 for ($i=1; $i -le $Runs; $i++) {
-    $a=@('--demo-quality',$Quality,'--demo-benchmark',"Reports/Benchmark/$Name$i.json",'--demo-duration',"$Duration",'--demo-warmup',"$Warmup",'--demo-auto-exit'); if ($Scene) { $a+=@('--demo-scene',$Scene) }
+    $a=@('--demo-quality',$Quality,'--demo-benchmark',"Reports/Benchmark/$Name$i.json",'--demo-duration',"$Duration",'--demo-warmup',"$Warmup",'--demo-auto-exit'); if ($Scale -gt 0) { $a+=@('--demo-scale',$Scale.ToString([cultureinfo]::InvariantCulture)) }; if ($Scene) { $a+=@('--demo-scene',$Scene) }
     $limit = if ($TimeoutSec -gt 0) { $TimeoutSec } else { $Warmup+$Duration+240 }
     $res=Join-Path $ProjectPath "Reports/Benchmark/$Name$i.json"; $began=Get-Date
     Invoke-Player 'Release' "bench-$Name$i" $a $limit $Width $Height

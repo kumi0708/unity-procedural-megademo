@@ -10,7 +10,7 @@ namespace Megademo
     {
         public string scene, camera = "cinematic", quality = "High", capture, capturePlan, benchmark;
         public double time = double.NaN, duration = 180, warmup = 30;
-        public int width, height;
+        public int width, height; public float scale = float.NaN;
         public bool paused, autoExit, noLoop, hud, mute, smoke, single, qualityGiven, any; public string uiPlan;
         public readonly List<string> errors = new List<string>();
 
@@ -34,6 +34,7 @@ namespace Megademo
                     case "--demo-benchmark": c.benchmark = Out(c, Next()); break;
                     case "--demo-duration": c.duration = Num(); break;
                     case "--demo-warmup": c.warmup = Num(); break;
+                    case "--demo-scale": c.scale = (float)Num(); if (c.scale < .5f || c.scale > 1) c.errors.Add("scale must be between 0.5 and 1"); break;
                     case "--demo-paused": c.paused = true; break;
                     case "--demo-auto-exit": c.autoExit = true; break;
                     case "--demo-no-loop": c.noLoop = true; break;

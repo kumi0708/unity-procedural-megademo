@@ -60,7 +60,7 @@ namespace Megademo.Editor
             Debug.Log("[Setup] Configure complete");
         }
 
-        static void ApplyHdrp(HDRenderPipelineAsset asset)
+        internal static void ApplyHdrp(HDRenderPipelineAsset asset)
         {
             var s = asset.currentPlatformRenderPipelineSettings;
             s.supportedLitShaderMode = RenderPipelineSettings.SupportedLitShaderMode.DeferredOnly;
@@ -82,6 +82,8 @@ namespace Megademo.Editor
             s.supportCustomPass = true;
             s.supportMotionVectors = true;
             s.supportRayTracing = false;
+            // scenes are drawn below the output resolution and reconstructed by STP, HDRP's own temporal upscaler
+            var d = s.dynamicResolutionSettings; d.enabled = true; d.dynResType = UnityEngine.Rendering.DynamicResolutionType.Software; d.advancedUpscalerNames = new System.Collections.Generic.List<string> { "STP" }; d.STPInjectionPoint = UnityEngine.Rendering.DynamicResolutionHandler.UpsamplerScheduleType.BeforePost; d.useMipBias = true; d.minPercentage = 50; d.maxPercentage = 100; d.forceResolution = true; d.forcedPercentage = 75; s.dynamicResolutionSettings = d;
             s.supportShadowMask = false;
             s.supportDitheringCrossFade = false;
             s.supportTerrainHole = false;

@@ -17,7 +17,10 @@ Double-click `Builds/Release/BeyondTheEditor.exe`, or the same file in the relea
 | Watch the film | Seven chapters, 180 seconds |
 | Explore freely | Fly through 11 places; freeze or rewind time |
 | Choose a chapter | Start from any chapter |
-| Settings | Quality, resolution, volume, language, look sensitivity, reduced flashing |
+| Settings | Quality, resolution, volume, language, look sensitivity, reduced flashing, FPS display |
+| App info | Build environment, this PC, content counts, app structure |
+
+The frame rate is shown at the top left. Press `I` to open App info at any time.
 
 While exploring, use `W A S D` to move, `Q` `E` to go down and up, drag to look, the wheel to change speed, and `Space` to freeze time. Press `R` during the film to leave the director's camera on the spot. The [player guide](Docs/PLAYER_README.txt) lists every control.
 
@@ -28,7 +31,7 @@ While exploring, use `W A S D` to move, `Q` `E` to go down and up, drag to look,
 | 0:00 | Origin | A spiral galaxy of a million stars; a black hole drawn by bending light rays |
 | 0:20 | Genesis | From a planet to valleys, forest and coast; eroded terrain, six tree species |
 | 0:50 | Life | A humpback whale and 7,000 fish |
-| 1:20 | Civilization | A city at night in the rain: 1,200 buildings, 600 moving cars |
+| 1:20 | Civilization | A city at night in the rain: 1,200 buildings, 600 moving cars, 1,500 pedestrians |
 | 1:50 | Collapse | A tower breaks into 300 fragments, then runs backwards |
 | 2:20 | Beyond | A fleet of 64 ships, then a fractal corridor made only of equations |
 | 2:50 | Return | Everything turns back into points of light |

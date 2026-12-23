@@ -28,19 +28,27 @@ namespace Megademo
         static void Conifer(GeometryData g, ref Random r, int lod, float H, float rad, float reach, float droop, float bare)
         {
             if (lod == 3) { const int n = 6; for (int k = 0; k < 6; k++) { float a = k / 6f, b0 = Mathf.Lerp(bare + .04f, 1, a), b1 = Mathf.Lerp(bare + .04f, 1, Mathf.Min(1, a + .30f)); float w = reach * .92f * Mathf.Pow(1 - a, .8f); Skirt(g, H * b0, H * b1, w, n, k * .5f); } Tube(g, new List<Vector3> { Vector3.zero, new Vector3(0, H * .5f, 0) }, new List<float> { rad * 1.2f, rad * .6f }, 3, 0, .2f, H); return; }
-            if (lod == 2) { for (int k = 0; k < 3; k++) { float a = k * Mathf.PI / 3; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var n = Vector3.Cross(Vector3.up, d); float b = H * bare * .7f; int o = g.pos.Count; Vector4 u1(float y) => new Vector4(1, y * .5f, .7f, y); g.Add(new Vector3(0, b, 0) - d * reach, Vector3.up, new Vector4(-1, 0, 3, k), u1(.1f)); g.Add(new Vector3(0, H, 0) - d * reach, Vector3.up, new Vector4(-1, 1, 3, k), u1(1)); g.Add(new Vector3(0, H, 0) + d * reach, Vector3.up, new Vector4(1, 1, 3, k), u1(1)); g.Add(new Vector3(0, b, 0) + d * reach, Vector3.up, new Vector4(1, 0, 3, k), u1(.1f)); g.QuadIdx(o, o + 1, o + 2, o + 3); } return; }
             Tube(g, new List<Vector3> { Vector3.zero, new Vector3(.05f, H * .5f, 0), new Vector3(0, H * .97f, 0) }, new List<float> { rad * 1.25f, rad * .62f, .02f }, lod == 0 ? 7 : 4, 0, .5f, H);
-            int whorls = lod == 0 ? 30 : 19, per = lod == 0 ? 7 : 6;
+            int whorls = lod == 0 ? 34 : 20, per = lod == 0 ? 6 : 6; bool pine = bare > .3f;
             for (int w = 0; w < whorls; w++)
             {
-                float u = (float)w / (whorls - 1), y = H * Mathf.Lerp(bare, .985f, Mathf.Pow(u, .92f)); float len = reach * Mathf.Pow(1 - u, .78f) * r.NextFloat(.82f, 1.1f) + .22f; if (bare > .3f) len *= Mathf.Lerp(.7f, 1, M.Smooth(0, .3f, u));
+                float u = (float)w / (whorls - 1), y = H * Mathf.Lerp(bare, .985f, Mathf.Pow(u, .92f)); float len = reach * Mathf.Pow(1 - u, .80f) * r.NextFloat(.80f, 1.12f) + .24f; if (pine) len *= Mathf.Lerp(.7f, 1, M.Smooth(0, .3f, u));
                 for (int k = 0; k < per; k++)
                 {
-                    float a = (k + w * .37f + r.NextFloat(-.18f, .18f)) * Mathf.PI * 2 / per; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); float l = len * r.NextFloat(.8f, 1.12f), wd = l * (lod == 0 ? .50f : .66f), rise = Mathf.Lerp(-.30f * droop, .55f, u); var side = Vector3.Cross(Vector3.up, d); int seg = lod == 0 ? 3 : 1; int o = g.pos.Count; float sd = r.NextFloat();
-                    for (int s = 0; s <= seg; s++) { float q = (float)s / seg; var c = new Vector3(0, y, 0) + d * (l * q) + Vector3.up * (l * (rise * q - .28f * droop * q * q)); float ww = wd * (.55f + .45f * Mathf.Sin(q * 2.4f)); var n = (d * .55f + Vector3.up * .85f).normalized; for (int e = -1; e <= 1; e++) g.Add(c + side * (ww * e) - Vector3.up * (Mathf.Abs(e) * ww * .42f), (n + side * (e * .6f)).normalized, new Vector4(e, q, 1, sd), new Vector4(1, .35f * u + .5f * q, Mathf.Lerp(.32f, 1, q) * Mathf.Lerp(.7f, 1, u), y / H)); }
-                    for (int s = 0; s < seg; s++) for (int e = 0; e < 2; e++) { int i = o + s * 3 + e; g.QuadIdx(i, i + 3, i + 4, i + 1); }
+                    float a = (k + w * .37f + r.NextFloat(-.38f, .38f)) * Mathf.PI * 2 / per, l = len * r.NextFloat(.58f, 1.16f), yy = y + r.NextFloat(-.5f, .5f) * H / whorls * 1.4f; if (r.NextFloat() < .07f) continue;
+                    var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); float rise = Mathf.Lerp(-.22f * droop, .62f, u * u) + r.NextFloat(-.10f, .10f), sag = Mathf.Lerp(.42f, .12f, u) * droop, lift = .20f * droop, roll = r.NextFloat(-.45f, .45f);
+                    Vector3 C(float q) => new Vector3(0, yy, 0) + d * (l * q * (1 - .06f * q)) + Vector3.up * (l * (rise * q - sag * Mathf.Sin(q * 2.2f) * .5f + lift * q * q * q));
+                    Frond(g, C, d, l, l * FoliageCards.FrondHalfWidth * (lod == 0 ? 1.0f : 1.22f), roll, lod == 0 ? 4 : 2, r.NextFloat(), u, H, 0, 1);
+                    if (lod == 0 && l > .7f) for (int z = 0; z < 4; z++) { float q0 = .26f + z * .17f, sa = a + (z % 2 == 0 ? 1 : -1) * r.NextFloat(.55f, .95f), sl = l * (.50f - .07f * z) * r.NextFloat(.8f, 1.15f), dip = r.NextFloat(.15f, .55f); var o0 = C(q0); var sd = new Vector3(Mathf.Cos(sa), 0, Mathf.Sin(sa)); Vector3 S(float q) => o0 + sd * (sl * q) + Vector3.up * (sl * (rise * .5f * q - dip * q * q)); Frond(g, S, sd, sl, sl * .36f, r.NextFloat(-.7f, .7f), 1, r.NextFloat(), u, H, q0, q0 + .35f); }
                 }
             }
+        }
+        /// Curved, folded card along a branch. Inner parts of the crown are darker.
+        static void Frond(GeometryData g, Func<float, Vector3> c, Vector3 d, float l, float hw, float roll, int seg, float seed, float u, float H, float q0, float q1)
+        {
+            var side = Vector3.Cross(Vector3.up, d); side = (side * Mathf.Cos(roll) + Vector3.up * Mathf.Sin(roll)).normalized; int o = g.pos.Count;
+            for (int s = 0; s <= seg; s++) { float q = (float)s / seg, k = Mathf.Lerp(q0, q1, q); var p = c(q); var n = (d * .60f + Vector3.up * .80f).normalized; for (int e = -1; e <= 1; e++) g.Add(p + side * (hw * e) - Vector3.up * (Mathf.Abs(e) * hw * .34f), (n + side * (e * .55f)).normalized, new Vector4(e, q, 1, seed), new Vector4(1, .35f * u + .5f * k, Mathf.Lerp(.22f, 1, Mathf.Min(1, k * 1.15f)) * Mathf.Lerp(.72f, 1, u), Mathf.Clamp01(p.y / H))); }
+            for (int s = 0; s < seg; s++) for (int e = 0; e < 2; e++) { int i = o + s * 3 + e; g.QuadIdx(i, i + 3, i + 4, i + 1); }
         }
         static void Broad(GeometryData g, ref Random r, int lod, float H, float rad, float spread, int kind)
         {
@@ -48,7 +56,6 @@ namespace Megademo
             Branch(sink, ref rr, Vector3.zero, Vector3.up, H * (kind == 1 ? .42f : kind == 2 ? .46f : .34f), rad, 0, maxDepth, spread, kind, H, tips, lod);
             if (kind == 3) return;
             if (lod == 3) { foreach (var t in tips) if (r.NextFloat() < (kind == 1 ? .16f : .20f)) Blob(g, t.p, (kind == 1 ? .95f : 1.35f) * r.NextFloat(.8f, 1.25f), H); Tube(g, new List<Vector3> { Vector3.zero, new Vector3(0, H * .45f, 0) }, new List<float> { rad * 1.2f, rad * .8f }, 3, 0, .2f, H); return; }
-            if (lod == 2) { var c = Vector3.zero; foreach (var t in tips) c += t.p; c /= tips.Count; float ex = 0, ey = 0; foreach (var t in tips) { ex = Mathf.Max(ex, new Vector2(t.p.x - c.x, t.p.z - c.z).magnitude); ey = Mathf.Max(ey, Mathf.Abs(t.p.y - c.y)); } ex += .8f; ey += .8f; for (int k = 0; k < 3; k++) { float a = k * Mathf.PI / 3; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * ex; int o = g.pos.Count; void V(float x, float y) => g.Add(c + d * x + Vector3.up * (ey * y), new Vector3(d.x * x, ey * (y + .6f), d.z * x).normalized, new Vector4(x, y, 4, k), new Vector4(1, .5f, .65f + .3f * y, .5f + .5f * y)); V(-1, -1); V(-1, 1); V(1, 1); V(1, -1); g.QuadIdx(o, o + 1, o + 2, o + 3); } var ln = new List<Vector3> { Vector3.zero, c }; Tube(g, ln, new List<float> { rad, rad * .5f }, 3, 0, .2f, H); return; }
             int cards = lod == 0 ? 5 : 2; float size = (lod == 0 ? 1.0f : 1.75f) * (kind == 1 ? .8f : 1.05f);
             foreach (var t in tips) for (int k = 0; k < cards; k++)
                 {
@@ -57,64 +64,68 @@ namespace Megademo
         }
         static void Branch(GeometryData g, ref Random r, Vector3 p, Vector3 dir, float len, float rad, int depth, int max, float spread, int kind, float H, List<(Vector3, float)> tips, int lod)
         {
-            int seg = depth == 0 ? 4 : 2; var pts = new List<Vector3> { p }; var rs = new List<float> { rad * (depth == 0 ? 1.5f : 1) }; var d = dir; float end = rad * (depth == max ? .25f : .66f);
-            for (int i = 1; i <= seg; i++) { d = (d + (Vector3)r.NextFloat3Direction() * (depth == 0 ? .09f : .20f) + Vector3.up * (kind == 2 && depth > 1 ? -.02f : .07f)).normalized; p += d * (len / seg); pts.Add(p); rs.Add(Mathf.Lerp(rad, end, (float)i / seg)); }
-            if (lod < 2 && !(lod == 1 && depth > 2)) Tube(g, pts, rs, depth == 0 ? (lod == 0 ? 8 : 5) : depth < 3 ? 5 : 3, depth * .16f, depth * .16f + .15f, H);
+            int seg = depth == 0 ? 7 : depth == 1 ? 5 : 3; var pts = new List<Vector3> { p }; var rs = new List<float> { rad * (depth == 0 ? 1.75f : 1.12f) }; var d = dir; float end = rad * (depth == max ? .25f : .66f);
+            for (int i = 1; i <= seg; i++) { d = (d + (Vector3)r.NextFloat3Direction() * (depth == 0 ? .07f : .19f) + Vector3.up * (kind == 2 && depth > 1 ? -.02f : .07f)).normalized; p += d * (len / seg); pts.Add(p); rs.Add(Mathf.Lerp(rad, end, (float)i / seg) * (depth == 0 && i == 1 ? 1.12f : 1)); }
+            if (lod < 2 && !(lod == 1 && depth > 2)) Tube(g, pts, rs, depth == 0 ? (lod == 0 ? 12 : 6) : depth == 1 ? (lod == 0 ? 8 : 4) : depth < 3 && lod == 0 ? 5 : 3, depth * .16f, depth * .16f + .15f, H);
             if (depth >= max) { tips.Add((p, 1)); return; } if (depth >= max - 1 && kind != 3) tips.Add((Vector3.Lerp(pts[0], p, .6f), .8f));
-            int kids = depth == 0 ? (kind == 2 ? 4 : 5) : r.NextInt(2, 4); float phase = r.NextFloat(6.28f); for (int k = 0; k < kids; k++) { float a = phase + k * Mathf.PI * 2 / kids + r.NextFloat(-.3f, .3f), s = spread * (depth == 0 ? .62f : .72f) * r.NextFloat(.75f, 1.2f); var x = Vector3.Cross(d, Mathf.Abs(d.y) < .95f ? Vector3.up : Vector3.right).normalized; var y = Vector3.Cross(d, x); var nd = (d + (x * Mathf.Cos(a) + y * Mathf.Sin(a)) * s).normalized; int at = depth == 0 ? Mathf.Clamp(seg - k % 3, 2, seg) : seg; Branch(g, ref r, pts[at], nd, len * r.NextFloat(.62f, .82f) * (depth == 0 && kind == 1 ? .8f : 1), end * .78f, depth + 1, max, spread, kind, H, tips, lod); }
+            int kids = depth == 0 ? (kind == 2 ? 4 : 5) : r.NextInt(2, 4); float phase = r.NextFloat(6.28f); for (int k = 0; k < kids; k++) { float a = phase + k * Mathf.PI * 2 / kids + r.NextFloat(-.3f, .3f), s = spread * (depth == 0 ? .62f : .72f) * r.NextFloat(.75f, 1.2f); var x = Vector3.Cross(d, Mathf.Abs(d.y) < .95f ? Vector3.up : Vector3.right).normalized; var y = Vector3.Cross(d, x); var nd = (d + (x * Mathf.Cos(a) + y * Mathf.Sin(a)) * s).normalized; int at = depth == 0 ? Mathf.Clamp(seg - k % 4, 2, seg) : seg; Branch(g, ref r, pts[at], nd, len * r.NextFloat(.62f, .82f) * (depth == 0 && kind == 1 ? .8f : 1), end * .78f, depth + 1, max, spread, kind, H, tips, lod); }
             if (kind == 1 && depth == 0) Branch(g, ref r, p, Vector3.up, len * .8f, end, 1, max, spread, kind, H, tips, lod); // continuing leader
         }
     }
 
-    /// Leaf clusters baked once into a distance field. Each mip is re-levelled so that the crown keeps its density in the distance.
-    public static class LeafCards
-    {
-        public const int Size = 256, Variants = 8, Leaves = 24;
-        public static Texture2DArray Build()
-        {
-            var t = new Texture2DArray(Size, Size, Variants, TextureFormat.R8, true, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4, hideFlags = HideFlags.HideAndDontSave }; var all = new byte[Variants][][];
-            System.Threading.Tasks.Parallel.For(0, Variants, v => all[v] = Mips(v)); for (int v = 0; v < Variants; v++) for (int m = 0; m < all[v].Length; m++) t.SetPixelData(all[v][m], m, v); t.Apply(false, true); return t;
-        }
-        static byte[][] Mips(int v)
-        {
-            var r = new Random((uint)(v * 7919 + 17)); var c = new float2[Leaves]; var ax = new float2[Leaves]; var wd = new float[Leaves]; for (int k = 0; k < Leaves; k++) { c[k] = (r.NextFloat2() * 2 - 1) * .82f; float a = r.NextFloat(6.283f); ax[k] = new float2(math.cos(a), math.sin(a)); wd[k] = .050f + .022f * r.NextFloat(); }
-            var f = new float[Size * Size]; for (int y = 0; y < Size; y++) for (int x = 0; x < Size; x++) { var q = (new float2(x, y) + .5f) / Size * 2 - 1; float best = -1; for (int k = 0; k < Leaves; k++) { var d = q - c[k]; float dx = math.dot(d, ax[k]), dy = d.y * ax[k].x - d.x * ax[k].y; if (math.abs(dx) > .34f || math.abs(dy) > .2f) continue; const float l = .165f; best = math.max(best, 1 - dx * dx / (l * l) - math.abs(dy) / wd[k] * (1 + .4f * dx / l)); } f[y * Size + x] = best; }
-            int inside = 0; foreach (var z in f) if (z > 0) inside++; float cover = (float)inside / f.Length; var res = new List<byte[]>(); int n = Size;
-            while (true)
-            {
-                var s = (float[])f.Clone(); Array.Sort(s); float level = n == Size ? 0 : s[Mathf.Clamp((int)(s.Length * (1 - cover)), 0, s.Length - 1)]; var b = new byte[n * n]; for (int i = 0; i < b.Length; i++) b[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(((f[i] - level) * .5f + .5f) * 255), 0, 255); res.Add(b); if (n == 1) break;
-                int h = n / 2; var g = new float[h * h]; for (int y = 0; y < h; y++) for (int x = 0; x < h; x++) g[y * h + x] = .25f * (f[y * 2 * n + x * 2] + f[y * 2 * n + x * 2 + 1] + f[(y * 2 + 1) * n + x * 2] + f[(y * 2 + 1) * n + x * 2 + 1]); f = g; n = h;
-            }
-            return res.ToArray();
-        }
-    }
-
-    /// CPU LOD selection into one index buffer; every species x LOD pair is a single indirect draw.
+    /// CPU LOD selection into one index buffer: full mesh, reduced mesh, then a card with pictures of the full mesh.
     public sealed class Forest : IDisposable
     {
         public struct Tree { public Vector3 p; public float scale; public float yaw, seed, species, tint; }
-        readonly Tree[] trees; readonly int[] kind; readonly GraphicsBuffer data, index; readonly int[] idx; readonly IndirectBatch[,] batches, casters; readonly Mesh[,] meshes; readonly Mesh[] proxies; readonly int[][] lists; readonly int[] counts; readonly Texture2DArray leaves; public int Visible, Triangles; public int Total => trees.Length;
-        public Forest(TerrainField f, Material mat, Material solid, int target)
+        const float R0 = 27, Fade0 = 62, R1 = 80, RShadow = 230, Cell = 128; const int Tile = 192, Az = 8, El = 3;
+        readonly Tree[] trees; readonly int[] kind, cellFirst; readonly Vector4[] cellBounds; readonly GraphicsBuffer data, index; readonly int[] idx; readonly IndirectBatch[,] batches, casters; readonly IndirectBatch far; readonly Mesh[,] meshes; readonly Mesh[] proxies; readonly Mesh quad; readonly int[][] lists; readonly int[] counts; readonly Texture2DArray leaves; readonly RenderTexture impA, impB; public int Visible, Triangles; public int Total => trees.Length;
+        public Forest(TerrainField f, Material mat, Material solid, Material bake, int target)
         {
             var list = new List<Tree>(target); var r = Seeds.Rng(1, "forest"); int guard = target * 14;
             while (list.Count < target && guard-- > 0)
             {
-                float z = Mathf.Lerp(-2000, 900, Mathf.Pow(r.NextFloat(), .85f)); float x = TerrainField.ValleyX(z) + (float)(r.NextFloat(-1, 1)) * Mathf.Lerp(130, 1100, r.NextFloat() * r.NextFloat()) ; if (Mathf.Abs(x) > 2000) continue; float h = f.Height(x, z); if (h < 6 || h > 390) continue; var n = f.Normal(x, z); if (n.y < .74f + .10f * r.NextFloat()) continue;
+                float z = Mathf.Lerp(-2000, 900, Mathf.Pow(r.NextFloat(), .85f)); float x = TerrainField.ValleyX(z) + (float)(r.NextFloat(-1, 1)) * Mathf.Lerp(130, 1100, r.NextFloat() * r.NextFloat()); if (Mathf.Abs(x) > 2000) continue; float h = f.Height(x, z); if (h < 6 || h > 390) continue; var n = f.Normal(x, z); if (n.y < .74f + .10f * r.NextFloat()) continue;
                 float cl = noise.snoise(new float2(x, z) * .007f) * .6f + noise.snoise(new float2(x, z) * .023f + 5) * .4f; if (cl < -.28f + .5f * r.NextFloat() - .15f) continue; float cold = Mathf.InverseLerp(40, 230, h) + .35f * noise.snoise(new float2(x, z) * .004f + 31); float q = r.NextFloat(); int s = q < .025f ? 5 : cold > .55f ? (q < .62f ? 0 : 1) : cold > .25f ? (q < .35f ? 0 : q < .55f ? 1 : q < .8f ? 3 : 2) : h < 20 && q < .5f ? 4 : (q < .55f ? 2 : q < .85f ? 3 : 1);
-                list.Add(new Tree { p = new Vector3(x, h - .25f, z), scale = r.NextFloat(.62f, 1.28f) * Mathf.Lerp(1, .55f, Mathf.InverseLerp(230, 390, h)), yaw = r.NextFloat(6.283f), seed = r.NextFloat(), species = s, tint = r.NextFloat() });
+                bool young = s < 4 && r.NextFloat() < .22f; list.Add(new Tree { p = new Vector3(x, h - (young ? .08f : .25f), z), scale = (young ? r.NextFloat(.14f, .42f) : r.NextFloat(.62f, 1.28f)) * Mathf.Lerp(1, .55f, Mathf.InverseLerp(230, 390, h)), yaw = r.NextFloat(6.283f), seed = r.NextFloat(), species = s, tint = r.NextFloat() });
             }
-            trees = list.ToArray(); kind = Array.ConvertAll(trees, t => (int)t.species); idx = new int[Mathf.Max(1, trees.Length)]; data = new GraphicsBuffer(GraphicsBuffer.Target.Structured, idx.Length, 32); data.SetData(trees); index = new GraphicsBuffer(GraphicsBuffer.Target.Structured, idx.Length, 4);
-            int S = TreeBuilder.Species.Length; batches = new IndirectBatch[S, 3]; meshes = new Mesh[S, 3]; lists = new int[S * 3][]; counts = new int[S * 3]; for (int i = 0; i < lists.Length; i++) lists[i] = new int[trees.Length];
-            leaves = LeafCards.Build(); mat.SetTexture("_LeafCards", leaves); mat.SetBuffer("_Trees", data); mat.SetBuffer("_TreeIndex", index); for (int s = 0; s < S; s++) for (int l = 0; l < 3; l++) { meshes[s, l] = TreeBuilder.Build(s, l).ToMesh(TreeBuilder.Species[s] + l); batches[s, l] = new IndirectBatch(meshes[s, l], mat, 0) { motion = false, shadows = UnityEngine.Rendering.ShadowCastingMode.Off }; }
+            // sorted into square cells, which are rejected as a whole
+            const int C = 32; int Key(in Tree t) => Mathf.Clamp((int)((t.p.x + 2048) / Cell), 0, C - 1) + C * Mathf.Clamp((int)((t.p.z + 2048) / Cell), 0, C - 1); list.Sort((a, b) => Key(a).CompareTo(Key(b))); trees = list.ToArray(); cellFirst = new int[C * C + 1]; cellBounds = new Vector4[C * C]; { int k = 0; for (int c = 0; c < C * C; c++) { cellFirst[c] = k; float lo = 1e9f, hi = -1e9f; while (k < trees.Length && Key(trees[k]) == c) { lo = Mathf.Min(lo, trees[k].p.y); hi = Mathf.Max(hi, trees[k].p.y); k++; } cellBounds[c] = new Vector4((c % C + .5f) * Cell - 2048, (lo + hi) * .5f + 10, (c / C + .5f) * Cell - 2048, new Vector3(Cell * .5f, (hi - lo) * .5f + 14, Cell * .5f).magnitude); } cellFirst[C * C] = k; }
+            kind = Array.ConvertAll(trees, t => (int)t.species); int S = TreeBuilder.Species.Length, N = Mathf.Max(1, trees.Length); idx = new int[N * 3]; data = new GraphicsBuffer(GraphicsBuffer.Target.Structured, N, 32); data.SetData(trees); index = new GraphicsBuffer(GraphicsBuffer.Target.Structured, idx.Length, 4);
+            batches = new IndirectBatch[S, 2]; meshes = new Mesh[S, 2]; lists = new int[S * 3 + 1][]; counts = new int[S * 3 + 1]; for (int i = 0; i < lists.Length; i++) lists[i] = new int[i == S * 3 ? N : Mathf.Min(N, 24000)];
+            leaves = FoliageCards.Acquire(); foreach (var m in new[] { mat, solid, bake }) m.SetTexture("_LeafCards", leaves); foreach (var m in new[] { mat, solid }) { m.SetBuffer("_Trees", data); m.SetBuffer("_TreeIndex", index); }
+            var ext = new Vector4[6]; impA = Atlas("ImpostorA"); impB = Atlas("ImpostorB"); for (int s = 0; s < S; s++) { for (int l = 0; l < 2; l++) { meshes[s, l] = TreeBuilder.Build(s, l).ToMesh(TreeBuilder.Species[s] + l); batches[s, l] = new IndirectBatch(meshes[s, l], mat, 0) { motion = false, shadows = UnityEngine.Rendering.ShadowCastingMode.Off }; } ext[s] = Photograph(meshes[s, 0], s, bake); } impA.GenerateMips(); impB.GenerateMips();
+            mat.SetTexture("_ImpA", impA); mat.SetTexture("_ImpB", impB); mat.SetVectorArray("_ImpExt", ext); mat.SetVector("_ImpFade", new Vector4(Fade0, R1)); solid.SetVector("_ImpFade", new Vector4(1e8f, 2e8f));
+            var g = new GeometryData(); for (int i = 0; i < 4; i++) { float x = i == 0 || i == 1 ? -1 : 1, y = i == 1 || i == 2 ? 1 : -1; g.Add(new Vector3(x, y, 0), Vector3.back, new Vector4(x, y, 5, 0), new Vector4(1, 0, 1, .5f)); } g.QuadIdx(0, 1, 2, 3); quad = g.ToMesh("TreeCard"); far = new IndirectBatch(quad, mat, 0) { motion = false, shadows = UnityEngine.Rendering.ShadowCastingMode.Off };
             // Near trees cast the middle mesh with its leaf cut-outs; the rest cast closed low-polygon crowns, which cost a tenth in a low sun.
-            casters = new IndirectBatch[S, 2]; proxies = new Mesh[S]; for (int s = 0; s < S; s++) proxies[s] = TreeBuilder.Build(s, 3).ToMesh(TreeBuilder.Species[s] + "Caster"); solid.SetBuffer("_Trees", data); solid.SetBuffer("_TreeIndex", index); for (int s = 0; s < S; s++) for (int l = 0; l < 2; l++) casters[s, l] = new IndirectBatch(l == 0 ? meshes[s, 1] : proxies[s], l == 0 ? mat : solid, 0) { motion = false, shadows = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly };
+            casters = new IndirectBatch[S, 2]; proxies = new Mesh[S]; for (int s = 0; s < S; s++) proxies[s] = TreeBuilder.Build(s, 3).ToMesh(TreeBuilder.Species[s] + "Caster"); for (int s = 0; s < S; s++) for (int l = 0; l < 2; l++) casters[s, l] = new IndirectBatch(l == 0 ? meshes[s, 1] : proxies[s], l == 0 ? mat : solid, 0) { motion = false, shadows = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly };
+        }
+        static RenderTexture Atlas(string n) { var t = new RenderTexture(Tile * Az, Tile * El * 6, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) { name = n, useMipMap = true, autoGenerateMips = false, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; t.Create(); return t; }
+        /// 24 orthographic pictures (8 directions, 3 elevations) at twice the size, averaged down into the atlas.
+        Vector4 Photograph(Mesh m, int s, Material bake)
+        {
+            var b = m.bounds; float hw = new Vector2(Mathf.Max(-b.min.x, b.max.x), Mathf.Max(-b.min.z, b.max.z)).magnitude * .92f, hh = b.extents.y + hw * .25f; var e = new Vector4(hw * 1.05f, hh * 1.05f, b.center.y, hw + b.extents.y * 1.5f); int W = Tile * Az, H = Tile * El; float[] el = { 0, .4363f, .9599f };
+            var a2 = RenderTexture.GetTemporary(W * 2, H * 2, 32, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear); var b2 = RenderTexture.GetTemporary(W * 2, H * 2, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear); a2.filterMode = b2.filterMode = FilterMode.Bilinear; var cmd = new UnityEngine.Rendering.CommandBuffer { name = "TreePictures" };
+            cmd.SetRenderTarget(new UnityEngine.Rendering.RenderTargetIdentifier[] { a2, b2 }, a2.depthBuffer); cmd.ClearRenderTarget(true, true, Color.clear); bake.SetVector("_BakeExt", e); bake.SetFloat("_BakeSpecies", s);
+            for (int j = 0; j < El; j++) for (int k = 0; k < Az; k++) { float az = k * Mathf.PI * 2 / Az; var F = new Vector3(Mathf.Sin(az) * Mathf.Cos(el[j]), Mathf.Sin(el[j]), Mathf.Cos(az) * Mathf.Cos(el[j])); var R = Vector3.Cross(Vector3.up, F).normalized; var p = new MaterialPropertyBlock(); p.SetVector("_BakeF", F); p.SetVector("_BakeR", R); p.SetVector("_BakeU", Vector3.Cross(F, R)); cmd.SetViewport(new Rect(k * Tile * 2, j * Tile * 2, Tile * 2, Tile * 2)); cmd.DrawMesh(m, Matrix4x4.identity, bake, 0, 0, p); }
+            Graphics.ExecuteCommandBuffer(cmd); cmd.Dispose(); var small = RenderTexture.GetTemporary(W, H, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear); foreach (var (src, dst) in new[] { (a2, impA), (b2, impB) }) { Graphics.Blit(src, small); Graphics.CopyTexture(small, 0, 0, 0, 0, W, H, dst, 0, 0, 0, s * H); }
+            RenderTexture.active = null; RenderTexture.ReleaseTemporary(a2); RenderTexture.ReleaseTemporary(b2); RenderTexture.ReleaseTemporary(small); return e;
         }
         public void Draw(Vector3 cam, Plane[] pl, float gen)
         {
-            Array.Clear(counts, 0, counts.Length); int n = (int)(trees.Length * gen); Visible = Triangles = 0;
-            for (int i = 0; i < n; i++) { var p = trees[i].p; float dx = p.x - cam.x, dy = p.y - cam.y, dz = p.z - cam.z, d2 = dx * dx + dy * dy + dz * dz; bool near = d2 < 80 * 80; if (!near) { bool vis = true; for (int k = 0; k < 6; k++) { var q = pl[k]; if (q.normal.x * p.x + q.normal.y * (p.y + 8) + q.normal.z * p.z + q.distance < -(d2 < 400 * 400 ? 60 : 20)) { vis = false; break; } } if (!vis) continue; } int l = d2 < 62 * 62 ? 0 : d2 < 270 * 270 ? 1 : 2; int b = kind[i] * 3 + l; lists[b][counts[b]++] = i; }
-            int o = 0; for (int s = 0; s < counts.Length; s++) { if (s % 3 < 2) { var c = casters[s / 3, s % 3]; c.props.SetInteger("_InstanceBase", o); c.SetCount(s % 3 == 0 ? counts[s] : counts[s]); } if (counts[s] == 0) { batches[s / 3, s % 3].SetCount(0); continue; } Array.Copy(lists[s], 0, idx, o, counts[s]); var ba = batches[s / 3, s % 3]; ba.props.SetInteger("_InstanceBase", o); ba.SetCount(counts[s]); o += counts[s]; Triangles += ba.Triangles; } if (o > 0) index.SetData(idx, 0, 0, o); Visible = o; foreach (var b in batches) b.Draw(); foreach (var b in casters) b.Draw();
+            Array.Clear(counts, 0, counts.Length); int S = batches.GetLength(0), limit = (int)(1000 * gen); Visible = Triangles = 0; void Put(int l, int i) { var a = lists[l]; if (counts[l] < a.Length) a[counts[l]++] = i; }
+            for (int c = 0; c + 1 < cellFirst.Length; c++)
+            {
+                int a = cellFirst[c], b = cellFirst[c + 1]; if (a == b) continue; var q = cellBounds[c]; float far2 = Mathf.Sqrt((q.x - cam.x) * (q.x - cam.x) + (q.y - cam.y) * (q.y - cam.y) + (q.z - cam.z) * (q.z - cam.z)); bool vis = true, whole = true; for (int k = 0; k < 6; k++) { float dp = pl[k].normal.x * q.x + pl[k].normal.y * q.y + pl[k].normal.z * q.z + pl[k].distance; if (dp < -q.w) { vis = false; break; } if (dp < q.w) whole = false; } if (!vis && far2 - q.w > 80 && far2 - q.w > RShadow * .5f) continue;
+                for (int i = a; i < b; i++)
+                {
+                    if (gen < 1 && i * 7919L % 1000 >= limit) continue; var p = trees[i].p; float dx = p.x - cam.x, dy = p.y - cam.y, dz = p.z - cam.z, d2 = dx * dx + dy * dy + dz * dz; bool seen = whole; if (!whole) { seen = vis; if (vis) for (int k = 0; k < 6; k++) if (pl[k].normal.x * p.x + pl[k].normal.y * (p.y + 8) + pl[k].normal.z * p.z + pl[k].distance < -18) { seen = false; break; } }
+                    int s = kind[i]; if (d2 < R0 * R0) { if (seen || d2 < 900) Put(s * 3, i); else Put(s * 3 + 2, i); } else { if (seen) { if (d2 < R1 * R1) Put(s * 3 + 1, i); if (d2 > Fade0 * Fade0) Put(S * 3, i); } if (d2 < RShadow * RShadow && (seen || d2 < 130 * 130)) Put(s * 3 + 2, i); }
+                }
+            }
+            int o = 0; void Use(IndirectBatch b, int l, int first) { b.props.SetInteger("_InstanceBase", first); b.SetCount(counts[l]); } int Copy(int l) { int at = o; if (counts[l] > 0) Array.Copy(lists[l], 0, idx, o, counts[l]); o += counts[l]; return at; }
+            for (int s = 0; s < S; s++) { int f = Copy(s * 3); Use(batches[s, 0], s * 3, f); Use(casters[s, 0], s * 3, f); f = Copy(s * 3 + 1); Use(batches[s, 1], s * 3 + 1, f); f = Copy(s * 3 + 2); Use(casters[s, 1], s * 3 + 2, f); Visible += counts[s * 3] + counts[s * 3 + 1]; Triangles += batches[s, 0].Triangles + batches[s, 1].Triangles; }
+            { int f = Copy(S * 3); Use(far, S * 3, f); Visible += counts[S * 3]; Triangles += far.Triangles; } if (o > 0) index.SetData(idx, 0, 0, o); foreach (var b in batches) b.Draw(); foreach (var b in casters) b.Draw(); far.Draw();
         }
-        public void Dispose() { UnityEngine.Object.Destroy(leaves); data.Dispose(); index.Dispose(); foreach (var b in batches) b.Dispose(); foreach (var b in casters) b.Dispose(); foreach (var m in meshes) UnityEngine.Object.Destroy(m); foreach (var m in proxies) UnityEngine.Object.Destroy(m); }
+        public void Dispose() { FoliageCards.Release(); impA.Release(); impB.Release(); UnityEngine.Object.Destroy(impA); UnityEngine.Object.Destroy(impB); UnityEngine.Object.Destroy(quad); far.Dispose(); data.Dispose(); index.Dispose(); foreach (var b in batches) b.Dispose(); foreach (var b in casters) b.Dispose(); foreach (var m in meshes) UnityEngine.Object.Destroy(m); foreach (var m in proxies) UnityEngine.Object.Destroy(m); }
     }
 }
