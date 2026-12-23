@@ -6,6 +6,10 @@ A three-minute real-time megademo made with Unity 6 and HDRP. It uses no model, 
 
 ![A city at night in the rain](Docs/Images/civilization.jpg)
 
+**[Download (Windows 64-bit, 57 MB)](https://github.com/kumi0708/unity-procedural-megademo/releases/latest/download/BeyondTheEditor-win64.zip)** | [Release notes](https://github.com/kumi0708/unity-procedural-megademo/releases/latest)
+
+Extract the whole ZIP and open `BeyondTheEditor.exe`. The app is not signed, so Windows may show a warning.
+
 It runs as a Windows application. You can watch the film, or fly freely through each scene.
 
 - **No asset files**: random seeds are fixed, so the same world is built every time.

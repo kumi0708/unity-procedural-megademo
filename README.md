@@ -6,6 +6,10 @@ Unity 6 / HDRP で作った、3 分間のリアルタイム・メガデモです
 
 ![雨の夜の都市](Docs/Images/civilization.jpg)
 
+**[ダウンロード(Windows 64bit、57 MB)](https://github.com/kumi0708/unity-procedural-megademo/releases/latest/download/BeyondTheEditor-win64.zip)** | [リリースの説明](https://github.com/kumi0708/unity-procedural-megademo/releases/latest)
+
+ZIP をすべて展開して `BeyondTheEditor.exe` を開くと始まります。署名のないアプリなので、Windows の警告が出ることがあります。
+
 Windows アプリとして動き、映像を鑑賞するだけでなく、各シーンの中を自由視点で飛び回れます。
 
 - **素材ファイルなし**: 乱数の種が固定なので、毎回同じ世界ができます。
