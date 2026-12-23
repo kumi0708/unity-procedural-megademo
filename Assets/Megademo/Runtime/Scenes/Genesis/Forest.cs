@@ -55,7 +55,7 @@ namespace Megademo
             var tips = new List<(Vector3 p, float s)>(); var saved = g; int maxDepth = kind == 3 ? 4 : 4; var crown = new Vector3(0, H * (kind == 2 ? .82f : .66f), 0); var rr = r; var sink = lod < 2 ? g : new GeometryData();
             Branch(sink, ref rr, Vector3.zero, Vector3.up, H * (kind == 1 ? .42f : kind == 2 ? .46f : .34f), rad, 0, maxDepth, spread, kind, H, tips, lod);
             if (kind == 3) return;
-            if (lod == 3) { foreach (var t in tips) if (r.NextFloat() < (kind == 1 ? .16f : .20f)) Blob(g, t.p, (kind == 1 ? .95f : 1.35f) * r.NextFloat(.8f, 1.25f), H); Tube(g, new List<Vector3> { Vector3.zero, new Vector3(0, H * .45f, 0) }, new List<float> { rad * 1.2f, rad * .8f }, 3, 0, .2f, H); return; }
+            if (lod == 3) { foreach (var t in tips) if (r.NextFloat() < (kind == 1 ? .09f : .11f)) Blob(g, t.p, (kind == 1 ? 1.25f : 1.75f) * r.NextFloat(.8f, 1.25f), H); Tube(g, new List<Vector3> { Vector3.zero, new Vector3(0, H * .45f, 0) }, new List<float> { rad * 1.2f, rad * .8f }, 3, 0, .2f, H); return; }
             int cards = lod == 0 ? 5 : 2; float size = (lod == 0 ? 1.0f : 1.75f) * (kind == 1 ? .8f : 1.05f);
             foreach (var t in tips) for (int k = 0; k < cards; k++)
                 {
@@ -77,7 +77,7 @@ namespace Megademo
     public sealed class Forest : IDisposable
     {
         public struct Tree { public Vector3 p; public float scale; public float yaw, seed, species, tint; }
-        const float R0 = 27, Fade0 = 62, R1 = 80, RShadow = 230, Cell = 128; const int Tile = 192, Az = 8, El = 3;
+        const float R0 = 27, Fade0 = 62, R1 = 80, RShadow = 160, Cell = 128; const int Tile = 192, Az = 8, El = 3;
         readonly Tree[] trees; readonly int[] kind, cellFirst; readonly Vector4[] cellBounds; readonly GraphicsBuffer data, index; readonly int[] idx; readonly IndirectBatch[,] batches, casters; readonly IndirectBatch far; readonly Mesh[,] meshes; readonly Mesh[] proxies; readonly Mesh quad; readonly int[][] lists; readonly int[] counts; readonly Texture2DArray leaves; readonly RenderTexture impA, impB; public int Visible, Triangles; public int Total => trees.Length;
         public Forest(TerrainField f, Material mat, Material solid, Material bake, int target)
         {
@@ -119,7 +119,7 @@ namespace Megademo
                 for (int i = a; i < b; i++)
                 {
                     if (gen < 1 && i * 7919L % 1000 >= limit) continue; var p = trees[i].p; float dx = p.x - cam.x, dy = p.y - cam.y, dz = p.z - cam.z, d2 = dx * dx + dy * dy + dz * dz; bool seen = whole; if (!whole) { seen = vis; if (vis) for (int k = 0; k < 6; k++) if (pl[k].normal.x * p.x + pl[k].normal.y * (p.y + 8) + pl[k].normal.z * p.z + pl[k].distance < -18) { seen = false; break; } }
-                    int s = kind[i]; if (d2 < R0 * R0) { if (seen || d2 < 900) Put(s * 3, i); else Put(s * 3 + 2, i); } else { if (seen) { if (d2 < R1 * R1) Put(s * 3 + 1, i); if (d2 > Fade0 * Fade0) Put(S * 3, i); } if (d2 < RShadow * RShadow && (seen || d2 < 130 * 130)) Put(s * 3 + 2, i); }
+                    int s = kind[i]; if (d2 < R0 * R0) { if (seen || d2 < 900) Put(s * 3, i); else Put(s * 3 + 2, i); } else { if (seen) { if (d2 < R1 * R1) Put(s * 3 + 1, i); if (d2 > Fade0 * Fade0) Put(S * 3, i); } if (d2 < RShadow * RShadow && (seen || d2 < 80 * 80)) Put(s * 3 + 2, i); }
                 }
             }
             int o = 0; void Use(IndirectBatch b, int l, int first) { b.props.SetInteger("_InstanceBase", first); b.SetCount(counts[l]); } int Copy(int l) { int at = o; if (counts[l] > 0) Array.Copy(lists[l], 0, idx, o, counts[l]); o += counts[l]; return at; }
