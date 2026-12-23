@@ -1,6 +1,6 @@
 # Documentation pictures: scaled copies of real Player captures (capture-plan.json, capture-generation.json, capture-steps.json, ui.ps1).
 $root=Split-Path -Parent $PSScriptRoot; $out=Join-Path $root 'Docs/Images'; Add-Type -AssemblyName System.Drawing
-$map=[ordered]@{ origin='plan/Origin_017'; genesis='plan/Genesis_036'; life='plan/Life_064'; civilization='plan/Civilization_095'; collapse='plan/Collapse_123'; beyond='plan/Beyond_165'; return='plan/Return_174'; title='ui/00_title'; places='ui/05_places'; explore='ui/14_place_City_in_the_rain'
+$map=[ordered]@{ origin='plan/Origin_017'; genesis='plan/Genesis_036'; life='plan/Life_064'; civilization='plan/Civilization_095'; collapse='plan/Collapse_123'; beyond='plan/Beyond_165'; return='plan/Return_174'; title='ui/00_title'; places='ui/06_places'; explore='ui/15_place_City_in_the_rain'; info='ui/03_info'
  'life-section'='gen-player/Life_g1'; 'life-wireframe'='gen-player/Life_g4'; 'life-normals'='gen-player/Life_normals'; 'life-swim'='plan/Whale_side'; 'life-particles'='gen-player/Life_g7'
  'terrain-1'='gen-player/Genesis_g1'; 'terrain-2'='gen-player/Genesis_g2'; 'terrain-3'='gen-player/Genesis_g3'; 'terrain-4'='gen-player/Genesis_g4'
  'city-1-roads'='gen2/Civ_g1'; 'city-2-blocks'='gen2/Civ_g2'; 'city-3-massing'='gen2/Civ_g3'; 'city-wireframe'='gen2/zCiv_wire'; 'collapse-cells'='gen2/Collapse_g2'; 'collapse-fragments'='gen2/Collapse_g3'; 'beyond-sections'='gen2/Beyond_g1'; 'beyond-steps'='gen2/Beyond_g3'; 'forest-floor'='plan/Genesis_forest' }

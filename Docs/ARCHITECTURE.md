@@ -51,7 +51,7 @@ flowchart LR
   VS --> GB[GBuffer / 深度 / 速度]
   GB --> HD[HDRP ライティング]
   HD --> CP[カスタムパス: 空・海・霧・SDF]
-  CP --> PP[TAA・Bloom・ACES]
+  CP --> PP[STP・Bloom・ACES]
 ```
 
 ## 主な GPU バッファー
@@ -59,7 +59,7 @@ flowchart LR
 ```mermaid
 flowchart TB
   subgraph 起動時に1回
-    T[樹木 32B x 30,000]
+    T[樹木 32B x 80,000]
     P[剛体の姿勢 32B x 約300体 x 361フレーム]
     L[車線の点列と車 600台]
     W[クジラ表面の点 48B x 90,000]
