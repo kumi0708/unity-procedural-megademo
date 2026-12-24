@@ -171,3 +171,9 @@ The [build guide](Docs/BUILD.md) (Japanese) also covers captures and measurement
 | `Assets/Megademo/Tests` | EditMode and PlayMode tests |
 | `Scripts` | PowerShell for builds, tests, captures and measurements |
 | `Docs` | Design and technique documents |
+
+## License
+
+[MIT License](LICENSE) © 2026 shiraiAtu
+
+Unity itself and the Unity packages are covered by their own licenses.

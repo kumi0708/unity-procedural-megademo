@@ -171,3 +171,9 @@ powershell -File Scripts/test.ps1
 | `Assets/Megademo/Tests` | EditMode / PlayMode テスト |
 | `Scripts` | ビルド、テスト、撮影、計測の PowerShell |
 | `Docs` | 設計と手法の文書 |
+
+## ライセンス
+
+[MIT License](LICENSE) © 2026 shiraiAtu
+
+Unity 本体と Unity のパッケージには、それぞれのライセンスが適用されます。
